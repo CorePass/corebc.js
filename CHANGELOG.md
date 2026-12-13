@@ -3,9 +3,9 @@
 ## 1.1.2-rc
 
 - Update `ws` to 8.23.2 for GHSA-37g9-w4hg-h9qr (memory exhaustion through
-  unbounded automatic pong responses). Development installs override `glob`
-  and `minimatch` to patched versions for the advisories reported through
-  `mocha` and `c8`.
+  unbounded automatic pong responses). Development installs override `glob` and
+  `minimatch` to patched versions for the advisories reported through `mocha`
+  and `c8`.
 - Fix `ReferenceError: Buffer is not defined` in browser and Cloudflare Worker
   bundles built from the npm package, which 1.1.1 hit because bcrypto read a
   global `Buffer`. Removing bcrypto fixes it; `npm run check` now bundles the
