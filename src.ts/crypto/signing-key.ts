@@ -17,7 +17,6 @@ import type { SignatureLike } from "./index.js";
 import { arrayify, hexConcat } from "../utils/data.js";
 import { Logger } from "../logger/logger.js";
 import { ed448 } from "./crypto.js";
-import { Buffer } from "buffer";
 
 const logger = new Logger("signing-key/0.0.1");
 
@@ -92,28 +91,25 @@ export class SigningKey {
 			prefix[55] |= 0x80;
 			prefix[56] = 0;
 			const scalar = prefix.slice(0, 56);
-			const bufferDigest = Buffer.from(digestBuffer);
-			const bufferPrfx = Buffer.from(prefix);
-			const bufferScalar = Buffer.from(scalar);
-			const sig = ed448.signWithScalar(bufferDigest, bufferScalar, bufferPrfx);
+			const sig = ed448.signWithScalar(digestBuffer, scalar, prefix);
 			const hexlified = hexlify(sig);
 			return hexConcat([hexlified, this.publicKey]);
 		}
-		const sig = ed448.sign(Buffer.from(digestBuffer), Buffer.from(keyBuffer));
+		const sig = ed448.sign(digestBuffer, keyBuffer);
 		const hexlified = hexlify(sig);
 		return hexConcat([hexlified, this.publicKey]);
 	}
 
 	/** Derives the 56-byte X448 shared secret used by go-core from a 57-byte Ed448 public key. Hash it before use as a symmetric key. */
 	computeSharedSecret(other: BytesLike): string {
-		const pub = Buffer.from(getBytesCopy(other));
+		const pub = getBytesCopy(other);
 		assertArgument(
 			pub.length === 57 && ed448.publicKeyVerify(pub),
 			"invalid public key",
 			"other",
 			other,
 		);
-		const key = Buffer.from(getBytesCopy(this.#privateKey));
+		const key = getBytesCopy(this.#privateKey);
 		if (key[56] > 127) {
 			const scalar = key.subarray(0, 56);
 			scalar[0] &= 0xfc;
@@ -129,7 +125,7 @@ export class SigningKey {
 
 	/** Computes an Ed448 public key from a 57-byte private key. The compression flag is ignored. */
 	static computePublicKey(key: BytesLike, compressed?: boolean): string {
-		const bytes = Buffer.from(arrayify(key));
+		const bytes = new Uint8Array(arrayify(key));
 		if (bytes.length !== 57) {
 			logger.throwArgumentError("invalid private key", "key", "[REDACTED]");
 		}
@@ -171,8 +167,8 @@ export class SigningKey {
 			"digest",
 			digest,
 		);
-		const digestBuffer = Buffer.from(arrayify(digest));
-		const sigBuffer = Buffer.from(arrayify(signature));
+		const digestBuffer = new Uint8Array(arrayify(digest));
+		const sigBuffer = new Uint8Array(arrayify(signature));
 		if (sigBuffer.length !== 171) {
 			logger.throwArgumentError("invalid signature", "signature", signature);
 		}
@@ -188,7 +184,7 @@ export class SigningKey {
 	/** Adds two encoded Ed448 public points. The compression flag is ignored. */
 	static addPoints(p0: BytesLike, p1: BytesLike, compressed?: boolean): string {
 		const points = [p0, p1].map((point) => {
-			const bytes = Buffer.from(getBytesCopy(point));
+			const bytes = getBytesCopy(point);
 			assertArgument(
 				bytes.length === 57 && ed448.publicKeyVerify(bytes),
 				"invalid public key",

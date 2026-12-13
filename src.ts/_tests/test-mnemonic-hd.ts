@@ -412,22 +412,26 @@ describe("Mnemonic: phrase normalization", () => {
 		}
 	});
 
-	it("does not trim leading or trailing whitespace", () => {
-		// Splitting on whitespace yields an empty leading/trailing token, which
-		// pushes the word count off and is refused. Surprising, but refusing is
-		// the safe direction: it never guesses at a different phrase.
+	it("ignores leading and trailing whitespace, as CorePass recovery does", () => {
+		// The words are unchanged, so this can only open the same wallet; it
+		// threw "invalid mnemonic length" up to 1.1.2-rc.2.
 		for (const phrase of [
 			" " + PHRASE_12,
 			PHRASE_12 + " ",
 			"  " + PHRASE_12 + "  ",
 			"\n" + PHRASE_12,
+			PHRASE_12 + "\r\n",
 		]) {
-			assert.throws(
-				() => Mnemonic.fromPhrase({ phrase }),
-				/invalid mnemonic length/,
-				JSON.stringify(phrase.slice(0, 4)),
-			);
+			const mnemonic = Mnemonic.fromPhrase({ phrase });
+			assert.equal(mnemonic.phrase, PHRASE_12, JSON.stringify(phrase));
+			assert.equal(mnemonic.entropy, ENTROPY_12);
+			assert.equal(Mnemonic.isValidMnemonic(phrase), true);
 		}
+		assert.throws(
+			() => Mnemonic.fromPhrase({ phrase: PHRASE_12 + " audit" }),
+			/invalid mnemonic length/,
+			"an extra word is still refused",
+		);
 	});
 
 	it("does not treat zero-width or combining characters as separators", () => {

@@ -77,6 +77,20 @@
   - `"corebc-0.3"`: corebc 0.3.0 to 0.4.0, which salted the seed with
     `"mnemonicforthegoldilockkey"` and so derived different keys from every
     other implementation, including later corebc releases.
+- Restore CorePass wallets as the app creates them: the test suite now restores
+  wallets made end to end by the CorePass app's code (24 words, the 6-digit PIN
+  as password, profile `n` at index `n`) on mainnet and Devin.
+  `scripts/interop/` holds the Go, CorePass (Dart) and published-release
+  generators for `testcases/wallet-interop.json`.
+- Recovery phrases with leading or trailing whitespace are accepted, as in
+  CorePass recovery, instead of failing with `invalid mnemonic length`.
+- A non-string mnemonic password is used as its string again, as in every
+  published release (a number `12345` is `"12345"`, and `0` is no password).
+- `Buffer` comes from one module, `src.ts/platform/buffer.ts`, which the root
+  `Buffer` export re-exports; it still resolves to each runtime's own `Buffer`
+  (the npm package in browsers). Signing, hashing and HMAC no longer copy bytes
+  into `Buffer`, and the Ed448 backend (`Ed448Goldilock._channel`) accepts any
+  `Uint8Array` while still returning `Buffer`.
 - Fix the Japanese, Korean and Chinese (simplified and traditional) wordlists,
   which failed their own checksum and threw on first use. They now match
   go-bip39's lists word for word.

@@ -34,7 +34,9 @@ function mnemonicToEntropy(
 		wordlist = LangEn.wordlist();
 	}
 
-	const words = wordlist.split(mnemonic);
+	// Surrounding whitespace is ignored, as the CorePass app's recovery screen
+	// does; it cannot change which words, or which wallet, the phrase means.
+	const words = wordlist.split(mnemonic.trim());
 	assertArgument(
 		words.length % 3 === 0 && words.length >= 12 && words.length <= 24,
 		"invalid mnemonic length",

@@ -1,6 +1,6 @@
 import { pbkdf2 } from "@noble/hashes/pbkdf2.js";
 import { sha3_512 } from "@noble/hashes/sha3.js";
-import { Buffer } from "buffer";
+import { Buffer } from "../platform/buffer.js";
 import ed448 from "./browser-ed448.js";
 
 export class Ed448Goldilock {

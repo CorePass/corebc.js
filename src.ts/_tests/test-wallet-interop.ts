@@ -141,6 +141,93 @@ describe("Wallet interop: CorePass app", function () {
 	}
 });
 
+describe("Wallet interop: restoring wallets the CorePass app created", function () {
+	// Each wallet was created by the app's own code: 24 words, a 6-digit
+	// PIN as the mnemonic password, profile n at m/44'/654'/0'/0/n.
+	this.timeout(120000);
+
+	const networks = [
+		["cb", "addressMainnet"],
+		["ab", "addressDevin"],
+	] as const;
+
+	for (const w of vectors.corePassWallets) {
+		it(`restores every profile for PIN ${w.pin}`, () => {
+			assert.equal(w.phrase.split(" ").length, 24);
+			assert.match(w.pin, /^[0-9]{6}$/);
+			assert.equal(
+				Mnemonic.fromPhrase({
+					phrase: w.phrase,
+					password: w.pin,
+				}).computeSeed(),
+				w.seed,
+			);
+			for (const [prefix, field] of networks) {
+				const root = Wallet.fromPhrase({
+					phrase: w.phrase,
+					password: w.pin,
+					prefix,
+				});
+				for (const p of w.profiles) {
+					for (const wallet of [
+						root.deriveChild(p.profileIndex),
+						root.derivePath(getIndexedAccountPath(p.profileIndex)),
+						HDNodeWallet.fromPhrase({
+							phrase: w.phrase,
+							password: w.pin,
+							prefix,
+							path: getIndexedAccountPath(p.profileIndex),
+						}),
+					]) {
+						assert.equal(hex(wallet.privateKey), p.privateKey);
+						assert.equal(hex(wallet.publicKey), p.publicKey);
+						assert.equal(hex(wallet.address), p[field]);
+					}
+				}
+				assert.equal(hex(root.address), w.profiles[0][field], "profile 0");
+			}
+		});
+	}
+
+	it("restores a phrase typed the way users enter it in CorePass", () => {
+		// CorePass recovery lowercases and trims; corebc accepts the same.
+		const w = vectors.corePassWallets[0];
+		const words = w.phrase.split(" ");
+		for (const phrase of [
+			w.phrase.toUpperCase(),
+			words.map((x: string) => x[0].toUpperCase() + x.slice(1)).join(" "),
+			"  " + words.join("  ") + "\n",
+			words.join("\n"),
+		]) {
+			assert.equal(
+				hex(
+					Wallet.fromPhrase({ phrase, password: w.pin, prefix: "cb" }).address,
+				),
+				w.profiles[0].addressMainnet,
+				JSON.stringify(phrase.slice(0, 12)),
+			);
+		}
+	});
+
+	it("needs the PIN exactly as typed, leading zeros included", () => {
+		const w = vectors.corePassWallets.find((x: any) => x.pin === "012345");
+		const restore = (password: any) =>
+			hex(
+				Wallet.fromPhrase({ phrase: w.phrase, password, prefix: "cb" }).address,
+			);
+		assert.equal(restore("012345"), w.profiles[0].addressMainnet);
+		// As in every release, a number is used as its decimal string, so
+		// 12345 drops the zero and opens a different wallet.
+		assert.notEqual(restore(12345), w.profiles[0].addressMainnet);
+		assert.equal(restore(12345), restore("12345"));
+		assert.notEqual(
+			restore(""),
+			w.profiles[0].addressMainnet,
+			"the PIN is required",
+		);
+	});
+});
+
 describe("Wallet interop: wallets made with corebc 0.4.1 to 1.1.1", function () {
 	this.timeout(120000);
 

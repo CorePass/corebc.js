@@ -54,15 +54,14 @@ export function mnemonicToSeed(
 		"mnemonic",
 		"[ REDACTED ]",
 	);
-	if (password == null) {
+	// As every published release did: a missing or falsy password (including
+	// 0) is empty, and anything else is concatenated as a string, so a
+	// numeric 12345 is "12345". A PIN with leading zeros must be passed as
+	// the string the user typed; the number 012345 is 12345, another wallet.
+	if (!password) {
 		password = "";
 	}
-	assertArgument(
-		typeof password === "string",
-		"invalid password",
-		"password",
-		"[ REDACTED ]",
-	);
+	password = String(password);
 	if (variant == null) {
 		variant = "corebc";
 	}
