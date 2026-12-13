@@ -130,7 +130,7 @@ function loadWords(): Array<string> {
 
 	// Verify the computed list matches the official list
 	/* istanbul ignore if */
-	const checksum = id(wordlist.join("\n") + "\n");
+	const checksum = id(wordlist.join("\n") + "\n", true);
 	/* c8 ignore start */
 	if (
 		checksum !==

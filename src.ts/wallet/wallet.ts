@@ -23,6 +23,7 @@ import type { BytesLike } from "../utils/index.js";
 
 import type { CrowdsaleAccount } from "./json-crowdsale.js";
 import type { KeystoreAccount } from "./json-keystore.js";
+import type { MnemonicSeedVariant } from "./mnemonicToSeed.js";
 import { extractPrefix } from "../transaction/address.js";
 
 function stall(duration: number): Promise<void> {
@@ -244,22 +245,28 @@ export class Wallet extends BaseWallet {
 
 	/**
 	 *  Creates a [[HDNodeWallet]] for %%phrase%%.
+	 *
+	 *  %%seedVariant%% selects which implementation made the wallet; see
+	 *  [[MnemonicSeedVariant]].
 	 */
 	static fromPhrase({
 		phrase,
 		prefix,
 		provider,
 		password,
+		seedVariant,
 	}: {
 		phrase: string;
 		prefix: string;
 		provider?: Provider;
 		password?: string;
+		seedVariant?: MnemonicSeedVariant;
 	}): HDNodeWallet {
 		const wallet = HDNodeWallet.fromPhrase({
 			phrase,
 			prefix,
 			password,
+			seedVariant,
 		});
 		if (provider) {
 			return wallet.connect(provider);

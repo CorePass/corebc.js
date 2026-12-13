@@ -356,6 +356,7 @@ export type {
 export type {
 	CrowdsaleAccount,
 	KeystoreAccount,
+	MnemonicSeedVariant,
 	EncryptOptions,
 } from "./wallet/index.js";
 
