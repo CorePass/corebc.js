@@ -18,11 +18,12 @@ credentials out of issues and logs; test vectors must use disposable keys.
 `npm run check` builds ESM, CommonJS, browser bundles, and declarations, checks
 formatting, runs both Node module test suites, and installs a packed archive
 into a temporary project to check public exports and TypeScript consumers. It
-also exercises browser bundles without Node globals. Build outputs are ignored
-by Git and generated from source for validation and npm publication. Do not
-commit `dist/`, `lib.esm/`, `lib.commonjs/`, `types/`, or package-manager
-lockfiles. `npm run clean` removes generated outputs and `npm run build-all`
-restores them.
+also exercises browser bundles without Node globals, and bundles `lib.esm` as
+browser and Cloudflare Worker applications would, with no global `Buffer`
+(`npm run test-bundler`). Build outputs are ignored by Git and generated from
+source for validation and npm publication. Do not commit `dist/`, `lib.esm/`,
+`lib.commonjs/`, `types/`, or package-manager lockfiles. `npm run clean` removes
+generated outputs and `npm run build-all` restores them.
 
 The live fee-data test is optional because it depends on an external node:
 
