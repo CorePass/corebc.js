@@ -1,5 +1,5 @@
 /// <reference types="node" preserve="true" />
-import { Buffer } from "buffer";
+import { Buffer } from "../platform/buffer.js";
 import { pbkdf2Sync } from "crypto";
 import ed448 from "./ed448.js";
 

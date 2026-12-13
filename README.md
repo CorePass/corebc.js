@@ -50,15 +50,25 @@ Keep private keys and recovery phrases out of logs and source control.
 ### Restoring wallets
 
 Keys are derived at `m/44'/654'/0'/0/<index>` (CIP-99), as in go-core and the
-CorePass app, so a recovery phrase opens the same accounts in all of them:
+CorePass app, so a recovery phrase opens the same accounts in all of them.
+
+To restore a CorePass wallet, use its 24-word backup phrase and the 6-digit PIN
+chosen when the wallet was created, which CorePass uses as the mnemonic
+password. CorePass profile `n` is index `n`:
 
 ```ts
 import { Wallet, getIndexedAccountPath, networkIdToPrefix } from "corebc";
 
-const prefix = networkIdToPrefix(1);
-const account0 = Wallet.fromPhrase({ phrase, password: pin, prefix });
-const account3 = account0.deriveChild(3); // or derivePath(getIndexedAccountPath(3))
+const prefix = networkIdToPrefix(1); // "cb" mainnet; networkIdToPrefix(3) for Devin
+const profile0 = Wallet.fromPhrase({ phrase, password: pin, prefix });
+const profile3 = profile0.deriveChild(3); // or derivePath(getIndexedAccountPath(3))
 ```
+
+Pass the PIN as the string the user typed: a number loses leading zeros
+(`012345` becomes `12345`) and opens a different wallet. The phrase is accepted
+in any letter case and with any whitespace between or around the words, as in
+CorePass recovery. `testcases/wallet-interop.json` holds wallets created by the
+CorePass app's own code, and the test suite restores them.
 
 Paths saved by earlier corebc releases, such as `"m"`, still open the key those
 releases derived. A mnemonic password with non-ASCII characters is the one case

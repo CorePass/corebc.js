@@ -1,0 +1,23 @@
+# Runs the CorePass app's own wallet derivation. The packages and revisions
+# are the ones the app resolves (new-corepass-ssh pubspec.lock); they are
+# private repositories, and flutter_bip39 / flutter_ed448 declare
+# sdk < 3.0.0, so use a Dart 2.19 SDK or local copies with that bound raised
+# (see ../README.md).
+name: corebc_interop_corepass
+publish_to: none
+environment:
+  sdk: ">=2.19.0 <4.0.0"
+dependencies:
+  core_web3dart:
+    git:
+      url: git@ssh.git.energy:corepass/core-web3dart.git
+      ref: 02dda5a8672737fc5af664f10e209dc4411b7181
+  flutter_bip39:
+    git:
+      url: git@ssh.git.energy:corepass/flutter_bip39.git
+      ref: 235cf67a42592057e53ec039eda2ddad62988bd6
+dependency_overrides:
+  flutter_ed448:
+    git:
+      url: git@ssh.git.energy:mojtabaparvar/flutter_ed448_pure_dart.git
+      ref: bd749d7a76dc43c26f3f5c8e6929266bb32fcc21

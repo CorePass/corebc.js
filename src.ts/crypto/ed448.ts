@@ -11,10 +11,10 @@
  */
 import { ed448 as nobleEd448 } from "@noble/curves/ed448.js";
 import { shake256 } from "@noble/hashes/sha3.js";
-import { randomBytes } from "@noble/hashes/utils.js";
+import { concatBytes, randomBytes } from "@noble/hashes/utils.js";
 import { bytesToNumberLE, numberToBytesLE } from "@noble/curves/utils.js";
-import { Buffer } from "buffer";
 
+import { Buffer } from "../platform/buffer.js";
 import type { Ed448Backend } from "./ed448-types.js";
 
 const Point = nobleEd448.Point;
@@ -28,10 +28,18 @@ const KEY_SIZE = 57;
 const SCALAR_SIZE = 56;
 
 /** RFC 8032 dom4 with no pre-hash and an empty context. */
-const DOM4 = Buffer.concat([
-	Buffer.from("SigEd448", "latin1"),
-	Buffer.from([0, 0]),
-]);
+const DOM4 = concatBytes(
+	new TextEncoder().encode("SigEd448"),
+	new Uint8Array([0, 0]),
+);
+
+/**
+ *  Results leave the backend as Buffer, bcrypto's return type, through a
+ *  view rather than a copy. Everything inside works on Uint8Array.
+ */
+function toBuffer(bytes: Uint8Array): Buffer {
+	return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+}
 
 function assertLength(bytes: Uint8Array, length: number, what: string): void {
 	if (!(bytes instanceof Uint8Array) || bytes.length !== length) {
@@ -44,8 +52,8 @@ function decodeLE(bytes: Uint8Array): bigint {
 }
 
 /** Every value encoded here is below 2^448, so it always fits. */
-function encodeLE(value: bigint, length: number): Buffer {
-	return Buffer.from(numberToBytesLE(value, length));
+function encodeLE(value: bigint, length: number): Uint8Array {
+	return numberToBytesLE(value, length);
 }
 
 /** SHAKE256(dom4 || parts, 114) as a little-endian integer mod n. */
@@ -66,8 +74,8 @@ function decodePoint(bytes: Uint8Array): EdPoint {
 	}
 }
 
-function encodePoint(point: EdPoint): Buffer {
-	return Buffer.from(point.toBytes());
+function encodePoint(point: EdPoint): Uint8Array {
+	return point.toBytes();
 }
 
 /** G * k for any k >= 0; G has order n, so k is reduced first. */
@@ -96,21 +104,22 @@ function mulPoint(A: EdPoint, k: bigint): EdPoint {
 }
 
 /** RFC 8032 key expansion: clamped scalar and nonce prefix. */
-function expand(secret: Uint8Array): [Buffer, Buffer] {
+function expand(secret: Uint8Array): [Uint8Array, Uint8Array] {
 	assertLength(secret, KEY_SIZE, "private key");
-	const hash = Buffer.from(shake256(secret, { dkLen: 2 * KEY_SIZE }));
+	const hash = shake256(secret, { dkLen: 2 * KEY_SIZE });
 	const scalar = clamp(hash.subarray(0, SCALAR_SIZE));
 	return [scalar, hash.subarray(KEY_SIZE)];
 }
 
-function clamp(scalar: Uint8Array): Buffer {
-	const out = Buffer.from(scalar);
+/** A clamped copy; the input is not modified. */
+function clamp(scalar: Uint8Array): Uint8Array {
+	const out = Uint8Array.from(scalar);
 	out[0] &= 0xfc;
 	out[SCALAR_SIZE - 1] |= 0x80;
 	return out;
 }
 
-function publicKeyFromScalar(scalar: Uint8Array): Buffer {
+function publicKeyFromScalar(scalar: Uint8Array): Uint8Array {
 	assertLength(scalar, SCALAR_SIZE, "scalar");
 	return encodePoint(mulBase(decodeLE(scalar), true));
 }
@@ -119,7 +128,7 @@ function signWithScalar(
 	message: Uint8Array,
 	scalar: Uint8Array,
 	prefix: Uint8Array,
-): Buffer {
+): Uint8Array {
 	assertLength(prefix, KEY_SIZE, "prefix");
 	assertLength(scalar, SCALAR_SIZE, "scalar");
 	const a = decodeLE(scalar);
@@ -127,7 +136,7 @@ function signWithScalar(
 	const R = encodePoint(mulBase(k, true));
 	const A = encodePoint(mulBase(a, true));
 	const e = hashToScalar(R, A, message);
-	return Buffer.concat([R, encodeLE((k + e * a) % N, KEY_SIZE)]);
+	return concatBytes(R, encodeLE((k + e * a) % N, KEY_SIZE));
 }
 
 function verify(
@@ -152,7 +161,10 @@ function verify(
 	}
 }
 
-function deriveWithScalar(publicKey: Uint8Array, scalar: Uint8Array): Buffer {
+function deriveWithScalar(
+	publicKey: Uint8Array,
+	scalar: Uint8Array,
+): Uint8Array {
 	const A = decodePoint(publicKey);
 	assertLength(scalar, SCALAR_SIZE, "scalar");
 	const shared = mulPoint(A, decodeLE(clamp(scalar)));
@@ -162,16 +174,18 @@ function deriveWithScalar(publicKey: Uint8Array, scalar: Uint8Array): Buffer {
 
 const ed448: Ed448Backend = {
 	privateKeyGenerate(): Buffer {
-		return Buffer.from(randomBytes(KEY_SIZE));
+		return toBuffer(randomBytes(KEY_SIZE));
 	},
 
-	publicKeyCreate(secret: Buffer): Buffer {
-		return publicKeyFromScalar(expand(secret)[0]);
+	publicKeyCreate(secret: Uint8Array): Buffer {
+		return toBuffer(publicKeyFromScalar(expand(secret)[0]));
 	},
 
-	publicKeyFromScalar,
+	publicKeyFromScalar(scalar: Uint8Array): Buffer {
+		return toBuffer(publicKeyFromScalar(scalar));
+	},
 
-	publicKeyVerify(key: Buffer): boolean {
+	publicKeyVerify(key: Uint8Array): boolean {
 		try {
 			decodePoint(key);
 			return true;
@@ -181,35 +195,43 @@ const ed448: Ed448Backend = {
 	},
 
 	/** Ed448 to X448 through RFC 7748's 4-isogeny, u = y^2 / x^2. */
-	publicKeyConvert(key: Buffer): Buffer {
+	publicKeyConvert(key: Uint8Array): Buffer {
 		const point = decodePoint(key);
 		if (point.is0()) throw new Error("Invalid point.");
 		const { x, y } = point.toAffine();
-		if (x === ZERO) return Buffer.alloc(SCALAR_SIZE);
+		if (x === ZERO) return toBuffer(new Uint8Array(SCALAR_SIZE));
 		const u = Point.Fp.div(Point.Fp.sqr(y), Point.Fp.sqr(x));
-		return encodeLE(u, SCALAR_SIZE);
+		return toBuffer(encodeLE(u, SCALAR_SIZE));
 	},
 
-	publicKeyCombine(keys: Buffer[]): Buffer {
+	publicKeyCombine(keys: Uint8Array[]): Buffer {
 		let sum = Point.ZERO;
 		for (const key of keys) sum = sum.add(decodePoint(key));
-		return encodePoint(sum);
+		return toBuffer(encodePoint(sum));
 	},
 
-	sign(message: Buffer, secret: Buffer): Buffer {
+	sign(message: Uint8Array, secret: Uint8Array): Buffer {
 		const [scalar, prefix] = expand(secret);
-		return signWithScalar(message, scalar, prefix);
+		return toBuffer(signWithScalar(message, scalar, prefix));
 	},
 
-	signWithScalar,
+	signWithScalar(
+		message: Uint8Array,
+		scalar: Uint8Array,
+		prefix: Uint8Array,
+	): Buffer {
+		return toBuffer(signWithScalar(message, scalar, prefix));
+	},
 
 	verify,
 
-	derive(publicKey: Buffer, secret: Buffer): Buffer {
-		return deriveWithScalar(publicKey, expand(secret)[0]);
+	derive(publicKey: Uint8Array, secret: Uint8Array): Buffer {
+		return toBuffer(deriveWithScalar(publicKey, expand(secret)[0]));
 	},
 
-	deriveWithScalar,
+	deriveWithScalar(publicKey: Uint8Array, scalar: Uint8Array): Buffer {
+		return toBuffer(deriveWithScalar(publicKey, scalar));
+	},
 };
 
 export default ed448;

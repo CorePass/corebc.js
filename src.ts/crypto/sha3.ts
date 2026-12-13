@@ -1,7 +1,6 @@
 import { Logger } from "../logger/logger.js";
 import { arrayify, BytesLike, getBytes, hexlify } from "../utils/data.js";
 import { createHash, createHmac } from "./crypto.js";
-import { Buffer } from "buffer";
 
 const logger = new Logger("sha3/0.0.1");
 
@@ -56,8 +55,8 @@ export function computeHmac(
 	key: BytesLike,
 	data: BytesLike,
 ): string {
-	const d = Buffer.from(arrayify(data));
-	const k = Buffer.from(arrayify(key));
+	const d = new Uint8Array(arrayify(data));
+	const k = new Uint8Array(arrayify(key));
 	if (algorithm === SupportedAlgorithm.sha256) {
 		return hexlify(createHmac("sha3-256", k).update(d).digest());
 	} else if (algorithm === SupportedAlgorithm.sha512) {

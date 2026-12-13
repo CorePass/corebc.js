@@ -5,7 +5,7 @@
  *  @_section: api:Application Programming Interface  [about-api]
  *  @_navTitle: API
  */
-import { Buffer } from "buffer";
+import { Buffer } from "./platform/buffer.js";
 export { Buffer };
 
 import * as corebc from "./corebc.js";
