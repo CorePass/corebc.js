@@ -128,8 +128,9 @@
 		"test-commonjs": "mocha  ./lib.commonjs/_tests/test-*.js",
 		"test-coverage": "c8 -o output -r lcov -r text npm run test-esm",
 		"test-esm": "mocha  ./lib.esm/_tests/test-*.js",
-		"check": "npm run build-all && npm run lint && npm test && npm run test-package",
+		"check": "npm run build-all && npm run lint && npm test && npm run test-package && npm run test-bundler",
 		"test-package": "node scripts/test-package.mjs",
+		"test-bundler": "node scripts/test-bundler.mjs",
 		"prepack": "npm run build-all"
 	},
 	"sideEffects": false,

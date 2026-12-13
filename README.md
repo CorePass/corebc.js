@@ -150,6 +150,34 @@ package. Serve them from your application:
 The UMD bundle `dist/corebc.umd.min.js` exposes `globalThis.corebc`. Secure
 randomness requires a secure browser context.
 
+Application bundlers (Vite, esbuild, webpack, Rollup) can import `corebc`
+directly. No global `Buffer` polyfill is needed: browser builds use the npm
+`buffer` package internally and leave `globalThis.Buffer` untouched.
+
+## Cloudflare Workers
+
+Enable Node.js compatibility in `wrangler.toml`:
+
+```toml
+compatibility_date = "2024-09-23" # or later
+compatibility_flags = ["nodejs_compat"]
+```
+
+With this setup `corebc.Buffer` is the runtime's own `node:buffer` constructor.
+To check a deployment:
+
+```js
+import { Buffer as RuntimeBuffer } from "node:buffer";
+import { Buffer as CoreBuffer } from "corebc";
+if (CoreBuffer !== RuntimeBuffer)
+	throw new Error("Buffer implementation mismatch");
+```
+
+Without `nodejs_compat`, or with an earlier compatibility date, signing and
+wallets still work, but Wrangler bundles the npm `buffer` polyfill, so
+`corebc.Buffer` is not the runtime's `Buffer`. Pass bytes as `Uint8Array` or hex
+strings in that case. IPC providers are not available on Workers.
+
 ## Development
 
 ```sh

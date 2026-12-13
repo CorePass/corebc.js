@@ -2,6 +2,11 @@
 
 ## 1.1.2-rc
 
+- Fix `ReferenceError: Buffer is not defined` in browser and Cloudflare Worker
+  bundles built from the npm package, which 1.1.1 hit because bcrypto read a
+  global `Buffer`. Removing bcrypto fixes it; `npm run check` now bundles the
+  package for both targets without a global `Buffer` to keep it fixed. Document
+  Cloudflare Workers configuration.
 - Private network IDs now start at `10`, with `10` as the default for the
   private network registry, `ce` prefix lookup and new transactions. Network ID
   `0` no longer maps to a private address prefix. This changes the unsigned
