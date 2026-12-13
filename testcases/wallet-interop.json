@@ -1,0 +1,747 @@
+{
+	"_comment": [
+		"Wallet recovery vectors from independent implementations; regenerate only from those implementations, never from this library.",
+		"goCore: bip39.NewSeed + ed448.SeedToExtendedPrivate/ChildPrivateToPrivate along m/44h/654h/0h/0/<index> (CIP-99), the modules go-core pins: github.com/core-coin/ed448 v1.0.2, github.com/tyler-smith/go-bip39 v1.0.1-0.20181017060643-dbb3b84ba2ef. Indices >= 2147483648 are hardened.",
+		"corePass: the CorePass app (AuthWeb3.generatePrivateKeysFromMneomonic): flutter_bip39 mnemonicToSeed with the PIN as passphrase, core_web3dart generateNewPrivateKey (flutter_ed448 Ed448HDWallet.HDWalletGenerateKey) and publicKeyToAddress for network 1 (cb) and 3 (ab).",
+		"corebcLegacy: the published npm package corebc@1.1.1, which every release from 0.3.0 to 1.1.2-rc.2 agrees with: non-ASCII passwords (UTF-8 encoded twice) and derivation paths it accepted.",
+		"corebc03: the published npm packages corebc@0.3.0, 0.3.8 and 0.4.0 (identical results), whose seed salt was \"mnemonicforthegoldilockkey\" + password."
+	],
+	"goCore": [
+		{
+			"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+			"password": "",
+			"seed": "57e9d14dffd9f0abd06fa96d6e2198aa41ba2a224960c12d782d0fc22b17baf92ba0e0cb96bdf1ca66e964b249e35d3da70f435fea13bfd34c1635db90d57fb4",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "3b4e90ccd96d7669fd6cce710f9c612b7eab36ed3529230d985c8596b313711c8267dda141deedf1ac78f255b36e32a38a68d529513ce7b6db",
+					"publicKey": "922f145f486672806a6928edba7f1a578b4b5a18c664072ce5731641c16029b52ee609c5390836bc862176bb0fbb5c851418aacbee335ddf80"
+				},
+				{
+					"index": 1,
+					"privateKey": "bbf04c9512ed58b965bbc1467e17005b4e2541f5bd5a324934b8befa69ec50f2d65296b71880fbbe59c371c7829550c01e1781f3ee3be7b6db",
+					"publicKey": "c651c9d3b892fefa2a8ac539ff71a6662e78d2c6c0a6fa8e76ca65a0d502fe93f8be980ec1bd41749fb363add8109c82ca6736c009d057ad80"
+				},
+				{
+					"index": 2,
+					"privateKey": "43388c96420ddc205577a877a46c32ac674c82a72ebb0a0d32da7867202ad6ff2fee9af4e205730a81987448e8e2ff876ef669add73be7b6db",
+					"publicKey": "fe7940e904bcc93de34e82c5b7e5c71cc391f81436f5e41687c211ab505c12160390e27367721994ebb46314bcc4a14ab12fda2e3850863e00"
+				},
+				{
+					"index": 19,
+					"privateKey": "2315cd8a4dc09d2cdc360e7a816a983d37286e87788a7eb282c4c695f22772b236548e8054f181fac46f730fcc6c1c41856103159c3be7b6db",
+					"publicKey": "1ba20ca9f85cfbd2740a2d549a02072757f8f36aa984751734fc0d1ac6673f9bec0865154e4ea9a240531a32be82f908e5fa4eaf0f9a7ee080"
+				},
+				{
+					"index": 2147483648,
+					"privateKey": "0ff832a8b1fe117716170295ea858462cd2747a86c95646bd0999973d265bd46b7f089c78e8084370f04c628085a03de6bbcca62b83be7b6db",
+					"publicKey": "af860913b6b8b435ee3e13332e4d24bc6c82a970327d6ae6b03d09ed6e628ecbf1be77b5d62bf30c7f82c8ccc6af753a0861111dd0994e9080"
+				},
+				{
+					"index": 2147483653,
+					"privateKey": "1be10ee91834f2c67c62a377386fc83f47f889b3f85a10731c26f19936cecaf1726494606c870cddd978ba19dbf2288ca038bf024d3ce7b6db",
+					"publicKey": "8a3a99af69ed2bf90d47d98f3d327527646e386fb57cb8ecd1ef9886df5dd8e2e4c805cc8c82e84c15a3356707c42d44dbec9dfd320575e000"
+				}
+			]
+		},
+		{
+			"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+			"password": "111111",
+			"seed": "ec372b08ffc451a5dd991c68006aa01a033a6a391e0e72d5690c13cff719fdcb2502812dbf5f32a6df828cd22d77a36405bb15bb2637b7e77f99fa60f00d3560",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "7a683185af8c7736e1e5d1c65b5937d548f27fe37c50e237743d793103f82843c3ba9a56fa88a7b8d8dd4b649d2f120e71b9637f9ac3718dbd",
+					"publicKey": "484ed765af56534f1c98c0f3ac9fb460fbf5c3cf582e54a6cdfc319986ce1bb875d3afcc9c336764348c96264dfeef9565364d7e8e14e9aa80"
+				},
+				{
+					"index": 1,
+					"privateKey": "426e22aaa07020eb5f320f64d2f50cd1bb66c84ae94399ba8807f32d8675917be3266cb0f934e1722a2a2ebf7fd1a6dbee360db670c4718dbd",
+					"publicKey": "f7ad55aa210cadb4dd3847c29e3e9ded82db9e8f7661a845c489ca63b47e9a464c024aa4adc92b34628db6dc11247fe534c956a74a79619080"
+				},
+				{
+					"index": 2,
+					"privateKey": "ca163514e4829d494b73ae58f43dcf0929bed6a3427c24bea416ede2792fde786c1bea702020468f2b0dcde6f8bb01f27f82efa3f4c3718dbd",
+					"publicKey": "7efbf59279418a607d0bc71dcfb5f978a5d78c5971fa9285b38e9318d6661c8e05c7cdb413698ce79083c87f106f73052b52119b14be6b0980"
+				},
+				{
+					"index": 19,
+					"privateKey": "82822401611829bef5b0fc5a11ed77a57f1170962d6fbd4ec5f97f0e9188e4ae5c441912643f1184b4fb9fdd2bdfc2ff4d4e99737cc4718dbd",
+					"publicKey": "93270d4ab16a04b88f941ceb04f6ea07b65272297174c5921b5b2befea8ae9f1a822dcbeae1016aeaa8642237040ff839f893c4e3346584d80"
+				},
+				{
+					"index": 2147483648,
+					"privateKey": "32e068af42db445c53a12bec301347b4f42f10b03c9bf492ae8de59bae2d6241342be0803cdcf1559d8a6cdbc93ca133bfe3397812c4718dbd",
+					"publicKey": "93664425d6d5d01057d677a4a7b1cf2c815b0e6c3c4587489c13692d2b45e5b80f7511772df6853b86b7771e1b3e3ec2f1dad4038ecac10a80"
+				},
+				{
+					"index": 2147483653,
+					"privateKey": "1ee6343c38a126f7125ae10d913427145cae065930b6c01db81cf01d25f39a302e4d61da2a5defcc5a5cd248822c3266433d58efefc3718dbd",
+					"publicKey": "ff84c347394c6e21651cd239b75a9eec6b9f0be1bb4cc239073ca719755c19de439f09649280968b151caebdcb6a33c2955ece7bc2ee06d000"
+				}
+			]
+		},
+		{
+			"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+			"password": "pässwörd",
+			"seed": "72027223361b0eb31522497428e58b8723bb90e86cfda94ab4889d6c604f9db97b0eea369bab38852ea8de38671d46e5b9146447f458b0fdfd0d6e1796283476",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "56e2d01eb4fa2746c4026228abde8cec72e9c3ca4e4016774ce66cd33870b98d83f4e830565f5ceb7e3e8bc2785eea8d6ad9a6ba863bf797c4",
+					"publicKey": "c1042e542addd65dd738f2071d63c1b825301bb366a9cc4d93c97210a4a3fb5055ad69c2febc21717eb954798b6828a4077502291ea1057500"
+				},
+				{
+					"index": 1,
+					"privateKey": "aee5a3ca20011d4b04e3a1442e6d38fec8c96cd57f9e1fc83875a6e0f99eea343d5d86c3e4ba9c8d338e327a5c28be4c45a43ecda13bf797c4",
+					"publicKey": "45c34410de7f5f121446f9a6f67af9c2d92711a884ee6950fab049a5bf83141bbee72ed612c7f756d1fb28a8b24d2df79f2ca0a326694cfd80"
+				},
+				{
+					"index": 2,
+					"privateKey": "2acb7145658cd4877e181348b0c87cf6f0d26073d909106e054944a9b576d35a3d8f7e88511fa4bd378bfc685cbda825f3dfd543d63bf797c4",
+					"publicKey": "3cadb82f3a497b881dea1ebe1e91e52888d14b3e60a769546c8ab8b684e50e01057c08cac241c672dc0b25c92dd37aa99a0c6802282e7afa80"
+				},
+				{
+					"index": 19,
+					"privateKey": "3e954e6cbfe2306d498652ad847acfc007e056a7cbdd0b399333d4552e4b534f8c926015ec04cfb0d6721e3a5b69fe29d96d44ec873bf797c4",
+					"publicKey": "2d9f6fd61230b82af1359931392fc65e397c12c537d1864f54b8baf66007f73a3e1c61b16f2dd4b8c6e7ca64a1f5b76cbbde8f72c300551c00"
+				},
+				{
+					"index": 2147483648,
+					"privateKey": "668d5123c04432b993be3dfaee0b37c2a2edf8a38158e2b70be7bb554d93399dbf3144678d4698f9b3b3412f33462f0601714d6a5d3bf797c4",
+					"publicKey": "69eb8599641d4bdacff248815432dbd1583d98f839ae4609dcc2abb5f219d72b24b9ac3d5bb01e81789fd3d38d858bf54aff56f7d474fe4580"
+				},
+				{
+					"index": 2147483653,
+					"privateKey": "3257e7bd7f13b4e47f3ef20e95128ec40b2c4c82509c40c9c8f77f8d19dbfc5306df004604f44a2ffae735fec58dad32e3ad5e560b3bf797c4",
+					"publicKey": "f44543a556d8cb8b942d16891c2bcbd0f4adcc665a29762eb6f40eb51bb71c16ee25aacaef30fd89f20e6de7460b2cec138d8d3a554bcb4900"
+				}
+			]
+		},
+		{
+			"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+			"password": "Café",
+			"seed": "90e45ae37e6ceca607dc7266dba1b716a9a40c4fe07b7e2b9967aac11b8901d3159b53ba406991adebd39cb9b9e55c4e4587da72db4d90b727929dfcca3f9e27",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "2e0cdf401d6e439f1a0bdd934f91587385faee9d5528a0093fc8c409f63935ec1331705e69319be6ec41d812ed59f7b331768a9b26efb09998",
+					"publicKey": "ccf64473e7ec50bee3b25c10d6a09773f36377245cccb6dc06b6f1b26549b28aeff5a6b54da251752a811f53032c2303d6a5e9cf90e7c86c80"
+				},
+				{
+					"index": 1,
+					"privateKey": "823fd1ece36c6bfe5c226c46be52c51dd3e9d443592713bc88c379d098fb1cf0f9f09b1b8c4ccc76cf6ecaef9ce364018b778d6f4befb09998",
+					"publicKey": "2244db565d44202e13dcda9a3fd14d9cb23e6784c1286a637d4118a24f0f3af9ada6902bf7805f4349b0f74b95d21c40f532d482a57836ba80"
+				},
+				{
+					"index": 2,
+					"privateKey": "36f702679c85aeb8cae9c2ceb6989a718a3fe56cba0d1abace45485a7d8870c55f55471d160599baaae5fe2560673925289ec0f7ceeeb09998",
+					"publicKey": "3da8e5ec39f0cf8cdeb8384cb66dccfe038ea4b92f9c5935cfdd1668eebbe3969a675446e3aef756a4c8d6c3a497f15825f69a41df89015200"
+				},
+				{
+					"index": 19,
+					"privateKey": "ca8f53277c34dadf4e81fdef238941030c4b176412e8e483730476ade049c8b91d9ddf521dc5fd425cd4e9d4021231aef1eafd209beeb09998",
+					"publicKey": "694e79d9186438c176b74f3b471f916d8a5a2889ef216a2b7fdde57938c2ffb097085d773cfe390219bebbaab4d7ec80a2a079d258c6517580"
+				},
+				{
+					"index": 2147483648,
+					"privateKey": "5a1e02d158c01e0c3bdf97fe9ac6f49de992491e820d1efb0ce7226e51e78ab8a7378082a3f88ceb53263a5f3cc0dbaaaaeb9a6c3cefb09998",
+					"publicKey": "9175a130f2bbd321097af3f4b71dff8e919c6ba5b3914a1201a02369e12029e32d398adf8d411b3e543c758deae83f0dada6ec75b8c9077e00"
+				},
+				{
+					"index": 2147483653,
+					"privateKey": "16b67cef414b38cc8a23d603e0548725f2b4a72634e2c7e242fafa0ecac99d644e2508e6610c51831dc34f866e227948c1417f9ccaeeb09998",
+					"publicKey": "b018a51a08aa3e0dc31c6fd89ade4ad9239787539825c742bcb26b2bd7fec00f4fba9446c698a48e508a176168609fc4d09d3698eb35592f00"
+				}
+			]
+		},
+		{
+			"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+			"password": "Café",
+			"seed": "8d367a32d7bf0f1a781991a4eead0608993d19f5840908bb25bc7144862ad6ac971ea39708fc1307a9cd2cc3d1aab3e1dcc74348108810f70ba50dda08f2eec2",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "f83034813173caa92a5ab005e6651c0eae47015d767a3a01cc1315fe5e554ea4b7c233391745c7566c80f164ba0177f86ba50f66c58e7f96b1",
+					"publicKey": "3333762a463e5be69f8c9ec4b58fd8364c47df389f85efbb2f469ce6efad7326b9dce7a5eaf96eaa3ea69f6efa792779883530999f9fdc7200"
+				},
+				{
+					"index": 1,
+					"privateKey": "249ff6d0330bed757612330aaa2bbbbef4d485f8ab9fabda2d286c2364b0aec49ba8d06252e6bd6973232ed15f05a2468aa5e523fc8d7f96b1",
+					"publicKey": "85e7c9a1ee8b832997077b3ef160434c2785142d9b04181db509d905ce6e7241240c1658e7515fde91043872803ce2002133571ebcbc8a9180"
+				},
+				{
+					"index": 2,
+					"privateKey": "343066241d40b637054aa1de75c1b2c47c520a132204da6636ef6194ad112341db968bfdd7902da7a439e4ca9b0feb6d267b0ed6938e7f96b1",
+					"publicKey": "6e180044d934cc7b9ef173ae442e517c6158c7cd0687363606077cd5ae11d205507439ae8f22faac2c71038b543d02d14a75c0256fbdbeaa80"
+				},
+				{
+					"index": 19,
+					"privateKey": "08e2457f0ced875795acaf99d20319440ed2ba44b5f5e2107080e33a0fb4517e8ecd1b0a41ec3fde6f91dc01abe4a238f83b953b4b8e7f96b1",
+					"publicKey": "53fea691ddd20a109fe3f20b4e03233ab3b23d9d937ea7c33096f12950d865b5e610161327c94263fc78ad11927fe646179927a5349f6ccb80"
+				},
+				{
+					"index": 2147483648,
+					"privateKey": "fcd5e0134a78ad894f29f15b235e52b52af0a795b3d23874a7c32ca19cf83c458f5f1b7e9d1f349f139694098c30377214a8e7761d8e7f96b1",
+					"publicKey": "a1195b628acd1eff5276b944c11e06748e13aa09021f8c4f12621bfee4d234ab5dd7b9477d58d97cb838cb186bffdce3ed7e85c818ba075e00"
+				},
+				{
+					"index": 2147483653,
+					"privateKey": "44917c6495a835dbbe8966bb62dc977925dcaed09d72e20004ccfcc5aa47496ba3adfe087a8a786eca861702ff2c6ebb4ef85de3f28d7f96b1",
+					"publicKey": "bf1d9a3cf154cf324cc95d64c654e01226486fe41068597182cb9f52a0b5393eca0dc28b04a03f06b99849cbb29e29470340b0ba4850188e80"
+				}
+			]
+		},
+		{
+			"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+			"password": "密码",
+			"seed": "a257197d0d7cf246b2d5291f45239eac58c844b344b0e898b96beaa211af21cf2b6abfd8a4ccce7688d8f160b3636220b976b3fe4c53530ae8b88850abd81c96",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "0c49834400769976a495dbdd988aed9ce2ad3a377609d40758660a9abf7ca1537345269eb7db4e6655d322c603c9e71f7ea121fa59bbf98692",
+					"publicKey": "c0fc3bb102086eed3a97e1bd1b9a250dc141cd60c98d1774ff16b6e66a93269a58a7c0639fd5da736f29f8a44e1c4c3b67089823b5e009a000"
+				},
+				{
+					"index": 1,
+					"privateKey": "f09b4a6166f9fd4aead5cbd7dec8a1ea9dbacc282afd1e97837ebc975a05c89aec14774e2a4c91973e50b700358ac0667966618242bbf98692",
+					"publicKey": "4a7336a2e78234b079c78906163a30a7a6b14b06a2e8e3c6ab1b878ebd2802fe3f3e56eb8e133ca84dd43c2f0186b2bb276bf1e819dfbb8c00"
+				},
+				{
+					"index": 2,
+					"privateKey": "44d3c079ccfc3d70de84033954e069ea5adfbf97b42f0c982400bb110425c6cbcb50a8befb2f0a8772b1671c96bd40319f79acdabdbaf98692",
+					"publicKey": "64ce7106a47f11e557661b40c7adbedc14851cc4904b094e83d15161ecbf2022d97de0c90cc26d41242dd505a572e4ce1de256551aa4309480"
+				},
+				{
+					"index": 19,
+					"privateKey": "f403a92b9d8fb39c5e24cd10bd338f04f55689bac2a2f2d304084f88bffdf0b5aa745443d4163cc2a5b4a706ff5643393c3bee4b40bbf98692",
+					"publicKey": "59d3615de482bafaa394703702475a65e60435d6d7e6c62da8f3891ae0bce2579d7213730e59a4b99bd24a32bc878feec99807d928ad1a0880"
+				},
+				{
+					"index": 2147483648,
+					"privateKey": "5423a26bc3208a3fa653dfd1eab36bf968071413cd2d978d1f6b0f98feaf6e9dd49e84428f5a146f7ba474b923ca8be7317c0aacbdbaf98692",
+					"publicKey": "1be327bd800dfb5f641baeb273a110a2196f47bc7c5a1dd1b40b83579bbc169d1110887691d631718bd459f9c0de7811a438d9737f7a958c80"
+				},
+				{
+					"index": 2147483653,
+					"privateKey": "e42d2d8022c872aa3392bf08cf1ab6225d47a1a040984ed21ce17fe406f8814680d11e0ab4079038ecf471462bdae9e61d88dda074bbf98692",
+					"publicKey": "aa7ee88e998f5b84502ad4a1e96661ec0515d93729dc5092bd565c94c5832bdb78f38c045650ee4d2254f0ba7372fdaead7afdedf1bceeae80"
+				}
+			]
+		},
+		{
+			"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+			"password": "🔑",
+			"seed": "8464ca64fe4b59fee8a94fd3ea8ef363bc53d830341fa605b976c49bc8c252ecbf3b4bd919d49be3ef8847d3d53a24fbf9d1361316123315de4a80edcb89d702",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "6ccf33d8ed0229e9142a25e58e36e3ba0a437f6f4ac043bdf529058fe7a67d97e12f80973a8d517a242a73091c3ef0801ef3058709aafdb3e3",
+					"publicKey": "099aac3760522b8a3dd314ee2a0bfdfb4c90ebbf01701f83d1ffc3322b321154b5f53a1a4915f8d8bc26a6a810b1ad885b7a4bd9940160fb00"
+				},
+				{
+					"index": 1,
+					"privateKey": "9499c513a691e03c7128fbe142c6fb8cb789cc0d8002af82f90d16eef448ed796e962f66c948526c272e945bb071b9899057c48a27a9fdb3e3",
+					"publicKey": "ed6ced9ead1a09b99dd614196f293827b3df3701ad27072ce5cb20415788f822f3886c0df0810295e4f609a73eb66f1fd5ce333e409270c380"
+				},
+				{
+					"index": 2,
+					"privateKey": "0884ef215d05ca02e5b7d3487c325267167781e8844d6b1f15d031640860ff88f255b2def32bdfb812141953a460f9cc2cb55a60f9a9fdb3e3",
+					"publicKey": "c9139b5a713d385bc7d9e7ac12c6d52c9d1ce9a410ad72abf6bae9183043de5bddbb329e7eb6f002a91c840b11d805e955ffdb69cbb12d7780"
+				},
+				{
+					"index": 19,
+					"privateKey": "78b308ef38fd38613917f841a169738977da02c51c1e583d9c0ad30741237b50630417a9644bba278ff5720b6a72752082b93db857a9fdb3e3",
+					"publicKey": "58f8f315700a3de9d1949a2c1831c84c9866245e98e03b19dffa36cda78908c849b0fb147a1b61b056a1bc250105f8509e37309690bdde3800"
+				},
+				{
+					"index": 2147483648,
+					"privateKey": "f86a0e2ef10de3bb10cef1f39818847e182e471f8b0beb27a1c6ed0b2eaea461795832d6df98e7d849a383324c189891825d50c328a9fdb3e3",
+					"publicKey": "e5ba3bbd6d80ce8b2f03b7197bdba98f34ce59c45dd191d261170da630ef49846585a34184be4b0c036824b87d9136772a96db25fa0ce9be00"
+				},
+				{
+					"index": 2147483653,
+					"privateKey": "24d7e89954fc36244d260f03c1286baf6627d3c6abad22e21abd3b4d15ad5e8b6da8345fe69033a5b6c29d5065e4d859da3f0c88cda9fdb3e3",
+					"publicKey": "cf9292bc35b150c3890c30c651a7b4b75d2d9bf8015745786c10c9ff801c24de92d25cc0524786c5442c3ecebde7d7269859d469dccd180900"
+				}
+			]
+		},
+		{
+			"phrase": "ordinary behind end energy come wild desert tattoo ocean aisle doll hood",
+			"password": "",
+			"seed": "3666f386055efa69d4b748eb9399d93bd6c352f1ff89ea076e5b5b75d2316f931bd4df783cd33f400e817694d34a78717fe30ba88b83fbb17696702945856189",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "2b91948743e8aaff3ce9db71f7d07fdf1b720a6b3807ad02eac354f9927aea6a10f700b2bd2af9db8518f33b9a9243a5b0643ee240d16f83f1",
+					"publicKey": "c5249e0dd9cfdaa269468a3e2afff596098e0e343bbcd5f452533122ca95426e34d2203bb906bfaf907486e948e47b4e2a595184b66f750000"
+				},
+				{
+					"index": 7,
+					"privateKey": "df0b4d1a42b735c4943159a5632909058606f49b4f17b22679be4be95c2f1d2058e7ced7ee50237ea29aa7388296cf4291a2355332d16f83f1",
+					"publicKey": "d28ad0a9f2c0dd37384e0c2433992c47b1d70ae0bdc8df96c67f22de97bef380b44dafd8453136527ed0e6e7780a6bb4b7597249667d939280"
+				}
+			]
+		},
+		{
+			"phrase": "region stereo van winter behind dentist choose hedgehog engage target isolate crater area engine bag relief gaze citizen",
+			"password": "",
+			"seed": "82e1627e12cdad7aacc3a3177b7216b5b33dfc8483e2f036eceff4badc69232865c9f96f7ac4b1089d4972bbf9e39ecbdc3f46e68b5828a6e50ee659690b3570",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "0ba1cd0a2bf06171c361de5a74abd74081c43122a33c4efacae3703f5edddd66ec677ce748e210bbd86c91d253981697398f0481b01d61bdb2",
+					"publicKey": "3127e22e3e0b956b38a133ca3cad78b0b7a3c77e94272051c6699053442cf194666cf5fc293132d23c52cc21d74f83fccf5352762394e8ed80"
+				},
+				{
+					"index": 7,
+					"privateKey": "e3961558c2c9c151218a01fe0aa30a1679355dcddb1cdb95787c99d0a7b7aec07b802a491e46612b0805d3c3b34c2f77e8bc6774041e61bdb2",
+					"publicKey": "988c5bbd7dfeb60d27c4ab7d0bd794c7fc1b57d07d31b6877483cc21cb2f2bbfa8d75c94b943199d1699e7e5807ee02578df3ef23a58a35880"
+				}
+			]
+		},
+		{
+			"phrase": "allow mad orbit fragile business hidden swallow clever kit celery sign pulp side table lock regular way purpose dream mystery grow final wheel drift",
+			"password": "",
+			"seed": "f8ae355b3e2ef9b841d53c7e990e5c62c40c7955316175c6da63e533aa9d6fc741c71e82da5556cfadb93f9e178fce9e6818fc817f1871124eb8c9e67670a5f2",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "34edb1a85b4d8cfea19698ab01174a1b2d111d6e052f1b954d6fab2b885516d72136ad31157df73a0797641fc40e685b86cbf981c68b8e9fe4",
+					"publicKey": "322354222a4b3420b1c09642487a6477c910e0d4d3189befa5705490622c66ae436f5021e3d35a6a0385205050b649eefff3597dc710165680"
+				},
+				{
+					"index": 7,
+					"privateKey": "747b967990e0bc3941db4361858a370888a92d35bda904536ec7a49cfbed993fbd96e81565440b8d51b7e457fa5fb8f90d6d7ce2698b8e9fe4",
+					"publicKey": "1b712d0bd2b08d7c1a1498a3bf0ecb0dad6e3ebabbe7d87d2b018a3f2abeb67c003af59de85bf9da3e0bd097a5d642ff00e19ccd70f74bc700"
+				}
+			]
+		},
+		{
+			"wordlist": "es",
+			"phrase": "minuto exilio calamar moho fútbol taquilla lamer bravo asilo cadena futuro renta piloto dama suelo lado horno feroz grieta toser atento fábula parque jugo",
+			"password": "",
+			"seed": "1ef30119a6340526f3d71a9bba3ee805af1a1eec695914342f8041c5b26072da6d9960a2b56a8c4b4fd5ec36b1850ef3866ed67fb315140cf3997f72753943c7",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "fe8087eb87c9e64a7f7e4ef73ef8279a150473207daa3e69d89ab08383779dab48e3f9df41db1a435c8064ccb2b9e413d457a6798d2475a9e3",
+					"publicKey": "e8febe39314d6fb66c81c03cf73957075af833617d39d893c6d8af274691f0fb48ac2c64f7594dc929318b0cad8301f87819f9de103001a200"
+				},
+				{
+					"index": 1,
+					"privateKey": "525bb1de140602d4e4621b5833ffad42764c515363abd580a9da471778f18c8464e109d101fd5166c31273ea9d6c07a42eb5e4a4842475a9e3",
+					"publicKey": "aa3435777325cebaa9f6b4a50a72bc6415147d75f0e14c54527c46cbc4feae60eba1a299ab51fa507cd784779d112758fc21c8e3c23ce23200"
+				}
+			]
+		},
+		{
+			"wordlist": "fr",
+			"phrase": "blafard acquérir brasier entourer nation bénéfice cirer limite givre juriste symbole filmer cantine flamme soigneux station diluer gestuel sacoche tapis goutte pliage unique féodal",
+			"password": "",
+			"seed": "7d499ba3fe7efea8985b1877a574a67649bb4071828a494a8044dea63367b33b804b4f16e648eb0e170840e390f8a2caed59238790c5c20ada53dd0c5a8d2a60",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "508a48cf1df9dec4302b6facb0247eb3651bd79d6f54c449a0e7034b3ee126036117175f364257857aeb8da82e2dc8d8590d92f27141fdbafd",
+					"publicKey": "2e70cdd8f7613c8f21e4402643c560be9431897dde7ef3aaac9e635db32d0372e320fbcdff1d90289f6051aefb1fa0dede18541ca46050f900"
+				},
+				{
+					"index": 1,
+					"privateKey": "b874730f2896289594740699d971a672032de4f81587c1b431b8d6eac8a5f5628898c61ad4ddf524abaea1af8cf66b0fecc8f0b10541fdbafd",
+					"publicKey": "96b2d82cc0667b912ba66640fa4372c45234668f2c9584276438c916b8948d369f0488350018f26f756dd96e86f1705d6cfd3707ac9dcca300"
+				}
+			]
+		}
+	],
+	"corePass": [
+		{
+			"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+			"pin": "",
+			"seed": "57e9d14dffd9f0abd06fa96d6e2198aa41ba2a224960c12d782d0fc22b17baf92ba0e0cb96bdf1ca66e964b249e35d3da70f435fea13bfd34c1635db90d57fb4",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "3b4e90ccd96d7669fd6cce710f9c612b7eab36ed3529230d985c8596b313711c8267dda141deedf1ac78f255b36e32a38a68d529513ce7b6db",
+					"publicKey": "922f145f486672806a6928edba7f1a578b4b5a18c664072ce5731641c16029b52ee609c5390836bc862176bb0fbb5c851418aacbee335ddf80",
+					"addressCb": "cb0599cbfe8f50b08b7c6300036855eee9a769bb31ef",
+					"addressAb": "ab2399cbfe8f50b08b7c6300036855eee9a769bb31ef"
+				},
+				{
+					"index": 1,
+					"privateKey": "bbf04c9512ed58b965bbc1467e17005b4e2541f5bd5a324934b8befa69ec50f2d65296b71880fbbe59c371c7829550c01e1781f3ee3be7b6db",
+					"publicKey": "c651c9d3b892fefa2a8ac539ff71a6662e78d2c6c0a6fa8e76ca65a0d502fe93f8be980ec1bd41749fb363add8109c82ca6736c009d057ad80",
+					"addressCb": "cb8628c16f23d7fcc33bf1fb3dd794b68c1a8661672c",
+					"addressAb": "ab0728c16f23d7fcc33bf1fb3dd794b68c1a8661672c"
+				},
+				{
+					"index": 2,
+					"privateKey": "43388c96420ddc205577a877a46c32ac674c82a72ebb0a0d32da7867202ad6ff2fee9af4e205730a81987448e8e2ff876ef669add73be7b6db",
+					"publicKey": "fe7940e904bcc93de34e82c5b7e5c71cc391f81436f5e41687c211ab505c12160390e27367721994ebb46314bcc4a14ab12fda2e3850863e00",
+					"addressCb": "cb459f4423093855e8d805a8fc0e24c8d670d6ebc714",
+					"addressAb": "ab639f4423093855e8d805a8fc0e24c8d670d6ebc714"
+				},
+				{
+					"index": 5,
+					"privateKey": "3376cda7d0d537f9bd2d19c2ecfbbb81a60fc02bd2abf38e1e427111401be94a7d1778d965af7d23b26066bfd871680afe546898753be7b6db",
+					"publicKey": "1407c59e6024a00095d83625fafab9cc6188d6363da45c3496187446ac368b377e5100014bf2dab7df6638dc76dc45765a42fefff09e916f00",
+					"addressCb": "cb256d852c5f7cd58c613afad89e4c026e57b7241404",
+					"addressAb": "ab436d852c5f7cd58c613afad89e4c026e57b7241404"
+				}
+			]
+		},
+		{
+			"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+			"pin": "111111",
+			"seed": "ec372b08ffc451a5dd991c68006aa01a033a6a391e0e72d5690c13cff719fdcb2502812dbf5f32a6df828cd22d77a36405bb15bb2637b7e77f99fa60f00d3560",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "7a683185af8c7736e1e5d1c65b5937d548f27fe37c50e237743d793103f82843c3ba9a56fa88a7b8d8dd4b649d2f120e71b9637f9ac3718dbd",
+					"publicKey": "484ed765af56534f1c98c0f3ac9fb460fbf5c3cf582e54a6cdfc319986ce1bb875d3afcc9c336764348c96264dfeef9565364d7e8e14e9aa80",
+					"addressCb": "cb20254e30777140469a3aa168df81182d3d61f9843f",
+					"addressAb": "ab38254e30777140469a3aa168df81182d3d61f9843f"
+				},
+				{
+					"index": 1,
+					"privateKey": "426e22aaa07020eb5f320f64d2f50cd1bb66c84ae94399ba8807f32d8675917be3266cb0f934e1722a2a2ebf7fd1a6dbee360db670c4718dbd",
+					"publicKey": "f7ad55aa210cadb4dd3847c29e3e9ded82db9e8f7661a845c489ca63b47e9a464c024aa4adc92b34628db6dc11247fe534c956a74a79619080",
+					"addressCb": "cb86ea3c4572675f43dad230eee627756d155e74bd22",
+					"addressAb": "ab07ea3c4572675f43dad230eee627756d155e74bd22"
+				},
+				{
+					"index": 2,
+					"privateKey": "ca163514e4829d494b73ae58f43dcf0929bed6a3427c24bea416ede2792fde786c1bea702020468f2b0dcde6f8bb01f27f82efa3f4c3718dbd",
+					"publicKey": "7efbf59279418a607d0bc71dcfb5f978a5d78c5971fa9285b38e9318d6661c8e05c7cdb413698ce79083c87f106f73052b52119b14be6b0980",
+					"addressCb": "cb57288678002b04378c5164223295a5dee04589da66",
+					"addressAb": "ab75288678002b04378c5164223295a5dee04589da66"
+				},
+				{
+					"index": 5,
+					"privateKey": "8e3bcec8af478af902c0a35fe77c80e63886c7bca48253584c4b8f9322cd7bcb5afab6786ccfe9826ce6153a3e0bdb5ed008670946c4718dbd",
+					"publicKey": "6d4923c8c73848579276d0cad5bd2d679a3f7daad8816770a3bf25adfb2ada7de73b012eb3106f8b0361e4f170b86cd492e49b35deab9d1b00",
+					"addressCb": "cb8716735690777d689dc73f1940642772707ac559c2",
+					"addressAb": "ab0816735690777d689dc73f1940642772707ac559c2"
+				}
+			]
+		},
+		{
+			"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+			"pin": "123456",
+			"seed": "df0b9fd0fcacd78709dc67e90d1a86b9412adbb3e78e0ef7e24c72f0b1cc1533fb6fd575a60f41965572b45f7f11ffad0aadbd69118d7dca7e3ff8885105c61c",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "ce6f0eab67f5c10905e67f3195a2637edb50c08eb8405b333f7fa2d26e595f560bdd5133b0cdc87b931e6275e4a550ac46c94ca00c4585a383",
+					"publicKey": "05479487d53ba84ef980056c93b789ffcda897e11fb942defa9fd86014896514fb168e4d674c9480ff072bb84f42aae28289afd1fde5958500",
+					"addressCb": "cb9188495e1ee1ae1719926090ed81732692a3e3b5c9",
+					"addressAb": "ab1288495e1ee1ae1719926090ed81732692a3e3b5c9"
+				},
+				{
+					"index": 1,
+					"privateKey": "564f68adbf29db5ae64e57c9baec0406d7cd36f4474b6e26b472e615b0564699b0c515e585567e0b835df7d923545e4a7bc4cad5bd4585a383",
+					"publicKey": "14b22c633b78dd20096584de3e42bb5f9637287585688db5058405cd53107551c9075e450573441dc5fe0d9814b07ad0b649001e04bfd54b80",
+					"addressCb": "cb506488d36d3757f71f963b3266386ad241254ec318",
+					"addressAb": "ab686488d36d3757f71f963b3266386ad241254ec318"
+				},
+				{
+					"index": 2,
+					"privateKey": "d271eef916040911a8cf1a270b0fd9baea0890d6ccce695a3ef9d0797a5a21eb36b1e0d5a3bc2519109573385598838964a987c3bc4585a383",
+					"publicKey": "d63220cae7e3705b692b54fbff4ec60c6c9f40b589215445ce878d7e4b58525d0b9a5c27d65ca1a2a814469232fce4b6b04ed323e20a9ca880",
+					"addressCb": "cb88da29990120bdeac62802c3faf69a385a6c18214a",
+					"addressAb": "ab09da29990120bdeac62802c3faf69a385a6c18214a"
+				},
+				{
+					"index": 5,
+					"privateKey": "2a5c8ca6c3c0fd4d0686f2f11ebb70d64a35613dd3ef2d58e73996484160f310247615cb9fe89b4d607f3808d04c4fc19fadc5121d4585a383",
+					"publicKey": "64e37e59a456ad9923494ce702a86eeac34578f92ff9a880578a7b6557d9c0be7d1928592b4e4fe4728243acd8bd3b51975ecbb3a8d40d8880",
+					"addressCb": "cb36bb0447317cb7789ddb26f750c9252cd01b424427",
+					"addressAb": "ab54bb0447317cb7789ddb26f750c9252cd01b424427"
+				}
+			]
+		},
+		{
+			"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+			"pin": "000000",
+			"seed": "f91d474303d4e7831c1c199a3cb0023962fff0dfbd61c4c7e78c29b4f7870bd4508db6ff73041a5d26bbc3a4fbf3b3e3d6a9662a45e23f6d33deca41bb2550cc",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "31982a320e0c7f6e9452d6d8114cf9df2d7b7b33212d76be54a75fea4743546cb058361effc3dad8025abdc347e48e432824ccfee754308bd5",
+					"publicKey": "d58b6a42fe776a5307128bb34cb235100666a46116d8055f861a4ea9b9d854cd48b765b39d3277d8d352158ee4e9d626483875fc661ac32100",
+					"addressCb": "cb21debd8baa6eabf0b6841c9420331cd411891623aa",
+					"addressAb": "ab39debd8baa6eabf0b6841c9420331cd411891623aa"
+				},
+				{
+					"index": 1,
+					"privateKey": "e1cf1362262a2693f33901fd659e58b8205e1b9da21a5596b487df596e2125241b288f081c9c064a2be855634453c641eda52e5c5b55308bd5",
+					"publicKey": "802c96ebf1e9413bd82add94bee955dc6462c9d4da7f53a4735c869712a96ab9672b8601ff96c6a05751db78a296cbcc11206f886cb06fc780",
+					"addressCb": "cb21426bed02b9d71a77cb14efcbb5ffdcac2bedefb7",
+					"addressAb": "ab39426bed02b9d71a77cb14efcbb5ffdcac2bedefb7"
+				},
+				{
+					"index": 2,
+					"privateKey": "91e3b01e0c895a88be0a88bc82fbcd935443a08b562dc6e958fcf3a9b5c501d6a3965745d0108048475bd5bdbc61c7fd7e87ee251455308bd5",
+					"publicKey": "d3b1b97d9c340c2ffcd6799eb2b42dc9cdaf8d8f7e77869e131e21c4800258ff4aab607afc45df4f8adb33a99f8c76f5eccac3e7f3d210ba80",
+					"addressCb": "cb34f817b473ea0222336efe037e70852b9cec00d292",
+					"addressAb": "ab52f817b473ea0222336efe037e70852b9cec00d292"
+				},
+				{
+					"index": 5,
+					"privateKey": "69d98a6c4cbf5495745831b0711d07708a5c70a23d891391b6f104c09444d1627dfb2ce0ed5e0dda43edf7dbcdc97d2e4e10813dee54308bd5",
+					"publicKey": "ce894b651f97b8887815e99f4e7b498cc86834915b1cfee50a40d9714bc6f5c7614b19593b5d6254ad337c1b48e91c6d1d2408e08c7d346300",
+					"addressCb": "cb59b10bfa4d02f411ea006835b26d0fe0af5f7a1c35",
+					"addressAb": "ab77b10bfa4d02f411ea006835b26d0fe0af5f7a1c35"
+				}
+			]
+		},
+		{
+			"phrase": "resemble inside urge couple clinic roast guitar globe guess one flag until quality quick work note frost light adapt swap rival robot idea amused",
+			"pin": "137035",
+			"seed": "ed44b72ca6a2c7b2179af495ba098ef65a6c675b87928c200a56836b8c542f4c76b8702f91ba8e28b3f9598b6e12d41b549c67f90e78bfb5e25921db5a24ab3c",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "d9a50a2576da4e46142e72a2e4ba7cfb14d33bbfbe6b3b1c434f631ceff9cc3973512eeb0cd05e00530a9cdb86bea6af6f39919dd81250a38d",
+					"publicKey": "d0c8277b3da1cd1ef43b3f9a58971d05340b8f68d553f35d4a2886683a4bc84b3019eafda18c65388ed98422fa871b519edb9ce4b6e3754800",
+					"addressCb": "cb572dfe83ccdbb4bae54087686522b7a5d6db4d5eda",
+					"addressAb": "ab752dfe83ccdbb4bae54087686522b7a5d6db4d5eda"
+				},
+				{
+					"index": 1,
+					"privateKey": "a1def188828f3adca27a3c8a29b25123cb97a79607f28e0f9468f374f8089e0c349023f5d2f7aa49a331c3995301e6d36e394fce661350a38d",
+					"publicKey": "bc6b6fae55f125adf0caa480e344ef3ee9eacd3a83c70761fe405a2f132b7cdc8e8a3163dace4055f34e84b17b8e5b6f36bd4d5e8e512d5d80",
+					"addressCb": "cb96803b0604a7a2eed8026cb8dfa44fb732216c838b",
+					"addressAb": "ab17803b0604a7a2eed8026cb8dfa44fb732216c838b"
+				},
+				{
+					"index": 2,
+					"privateKey": "a9d68c9be447e31bb12088ab81de7546e784a73e30aa376558818dafacd14bfb6be1ef5c4e3fd03a789aafd15027fcbfe0569e2c721350a38d",
+					"publicKey": "a55d71efee1ed72e01393dda74846698f4cf267014a7f2e9c6db98e95ea051c54c061d2b9473a3cc51e61e8446c5c3f652b1b0a14078094d80",
+					"addressCb": "cb75ecd5043109508b9fd0527c39f819e03a57dc53ac",
+					"addressAb": "ab93ecd5043109508b9fd0527c39f819e03a57dc53ac"
+				}
+			]
+		},
+		{
+			"phrase": "yellow share upgrade deal render silent reunion mosquito arrow cube empower elite ghost chuckle grunt page erupt modify volcano citizen draw peasant rule nose",
+			"pin": "149380",
+			"seed": "525aa46b9a453ca1d88c87c17cddb89f990eba67e10a7b7b9b30e28a190e8b1e156d0f98f95d8f7df581ba33b4859b5cf8a9b86ca3082ec641fe00d45b69498c",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "2d5a77e8d84e7e2581629bafffcff9c47317de12119d38afde8e1bb6ec8afd61b669aea5b75e6f52e01d794acc49f7570bef30294ac5b882fe",
+					"publicKey": "fcd1207426e642986c55807fc599e84807444a9f8e9fc7d2ea7d02c461ad4e67262de31d575ca509dee1952ded9338b6f00c06152cbfaa8000",
+					"addressCb": "cb9498de3f07f85b2004159cf086699bdd7d597d0c71",
+					"addressAb": "ab1598de3f07f85b2004159cf086699bdd7d597d0c71"
+				},
+				{
+					"index": 1,
+					"privateKey": "359d1f6ed832db2f6a205a8bbec95ded3370d49dbf9ad3e03a1713ee7ab3b24ea65b4801be107dba2a9d6c329cccbe17a7da32f6e6c4b882fe",
+					"publicKey": "f0bd28e502336d75105f2141a72d094985b6e47fa8b335bc24259c6ca7b42778eee976a3e29a9a29c644ce01073a110b0be6a5498cbb55cf00",
+					"addressCb": "cb25036b2f1fa4ab74edacc1e679d1a3384c4755acb2",
+					"addressAb": "ab43036b2f1fa4ab74edacc1e679d1a3384c4755acb2"
+				},
+				{
+					"index": 2,
+					"privateKey": "99092ed293d12471616e8412abd81a58ffc622c2ebd8b4f2b43f1bfd9f241665b0d0ef7129c1ddd9effc7dd5ad5801079a589d5e35c5b882fe",
+					"publicKey": "da4e8393f9d92f03c26ae116881af6d7d92c45b826cb91d83de2a2eaa0117008a5d5ccc79c0c0bf2c7861228941856b087585bcfde87a23e80",
+					"addressCb": "cb71d68a7ffcb0b134eb31f56c2720afc4da451f6122",
+					"addressAb": "ab89d68a7ffcb0b134eb31f56c2720afc4da451f6122"
+				}
+			]
+		},
+		{
+			"phrase": "below dinner tilt time walnut gauge brave play cliff lemon nation void sand price author client attract glow town great crime speak weekend pudding",
+			"pin": "161725",
+			"seed": "47f88bb8426bd975703dfe63f75c97d7a4cee44884df3b21e8c7ed220b0e48daa63aa72560f9492ab5464fed258bf007b1048d7f3a31db0e895c410500ce41ee",
+			"keys": [
+				{
+					"index": 0,
+					"privateKey": "4c70a53ecbe3277c3627fd4dcc8e9dcaa1305de43167554f60734f910bf4d1ba45b9595713f0c13193dd4da4344e1fa8cde4ebfc74d872baeb",
+					"publicKey": "9993ffd1bd2747f3609e0dd73983bd42bb69051695f7acf775405d9e14d5d93cc65f12a36b21c97c9e80fc8d7d345997a4f21c0bff3c77dd00",
+					"addressCb": "cb68fea41aa1d9a218aaf9ffe7a2223199b2d8837cd2",
+					"addressAb": "ab86fea41aa1d9a218aaf9ffe7a2223199b2d8837cd2"
+				},
+				{
+					"index": 1,
+					"privateKey": "6422eaeab94e162baa88bf76465555e801277ac90704ac073fdc8158b47236d33b13e883888f090bfbda2f47f5518f518922dc02c0d872baeb",
+					"publicKey": "087f257dca203d83a91e9561054c43cce5b30582b3a9869fd95a51769e601094395d968580cd64795b64ef1ab142bd03ea4aad64296cbe5000",
+					"addressCb": "cb247490ea70a36380f517d6ac8f86a7f707cb0458d0",
+					"addressAb": "ab427490ea70a36380f517d6ac8f86a7f707cb0458d0"
+				},
+				{
+					"index": 2,
+					"privateKey": "b08a7909ea1037fdbf2a47ccf789ce2f3e876a788e7b85b93e72095d098943d5531a7658973cc65e4ef1e1794a9ecf823080267ffcd772baeb",
+					"publicKey": "e6ba82030c496d65f5ccc68678921192a6d6a588a5c83729f5dfbda3f966e905bef8dab982433c5fec425d45f5a55d9ef7394cdcd6e5eaf880",
+					"addressCb": "cb550b0886d43af2afabf0a1ce745c973f34036b6898",
+					"addressAb": "ab730b0886d43af2afabf0a1ce745c973f34036b6898"
+				}
+			]
+		}
+	],
+	"corebcLegacy": {
+		"passwords": [
+			{
+				"wordlist": "en",
+				"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+				"password": "pässwörd",
+				"seed": "3d7ab0fcdd968f987b9d5e3b8c581c935cf90d45347f189e467bc87c4b24b81ae4f8b75f87f2f973af80bf85e922a74fea5c06444de41bbb63dced6c5e0f57c4",
+				"privateKey": "466ae7cd2c014c4ba0f12a0f4714c697b885eba068fd5df40f7b7e4e1c1bea574000dca6b3891fc6fcf4edc5c8acc676ddebd8b79dc4dbb892",
+				"address": "0xcb21ffcad0789fb56a8664bcfb292ae995c1905ce192"
+			},
+			{
+				"wordlist": "en",
+				"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+				"password": "Café",
+				"seed": "af64e55ff6336916792d56e6f841cf7c7d746bcd36f0fc8ba7c6069cade97b6e7267293e2ef4118db6a2a48a08fbdf56f65317efaeb049b4bceb9ba32359072c",
+				"privateKey": "337e13625486f8d306ac295cc6fbc806666b2789cc22045ce87f87e157add07c2b4ad6cc44ed1ef862a171f10f75cab0c1276b23d02d7f858c",
+				"address": "0xcb1183eb9c777245310d9c81f810be7ac44ce341cf0d"
+			},
+			{
+				"wordlist": "en",
+				"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+				"password": "Café",
+				"seed": "472227ba1b5fd3a2416fb854174c790467d5ad7c48862e81e0e8604a27ba83c750cdca9bc9bdc00025a64ee5d648e3cf21b44f2557e3f7fa66f55891e24a61f8",
+				"privateKey": "b82e581ea04f5f363e77c3371bfbb5cbc6e02931afe7006830faf8d6c62068be52d55d185fa05b17415799d406b27c9ad468dc8638cb8ba3a9",
+				"address": "0xcb0248b7a6aaf903f9581c028308fa8439ab5ba6020f"
+			},
+			{
+				"wordlist": "en",
+				"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+				"password": "密码",
+				"seed": "8fec8dbf225fe97ef68d1d337c038dc30080839a66a09f011059ee0d1f7c4e1c669d71f38ae1b70125f37c56f60974788ca285dae20f52b0eb7311ea8b274de2",
+				"privateKey": "e86b48964947f780e7ed562e3539f4ae54dc5d2cc1343bca2f3b9519c852876076f95a0a7f70b1cf1af7fd6d0352b13c465d1ed2724a278e9c",
+				"address": "0xcb47265a27a91bce78ccb184714da74a308fa3094f56"
+			},
+			{
+				"wordlist": "en",
+				"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+				"password": "🔑",
+				"seed": "02524ee33ff0369b24a1342b56b5040e47ed5ce910d3dc6e71718873dc2bda6b4a0a28816e56125962e49e2378b351037bfcf29f6c24e0846941e60b4d892b41",
+				"privateKey": "aede09328c68b157c3880ff5b76067c1cdf1b40a605699a5923ca0876f14577ede0538ab2c18fd813ee8d2125a51b4c443bdcaddc0ec28a2f8",
+				"address": "0xcb5265fa866574ceee4fa315ccd1c190c73a4d52381c"
+			},
+			{
+				"wordlist": "en",
+				"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+				"password": "пароль",
+				"seed": "03e5c64096ec0f385b46bfc38d5e0145d93a7549f2c7f31a1dfc2246630d37150944dd9935daf08daa4481aee9fe9a1eebbabecd9c9268a35b3624edc14b8571",
+				"privateKey": "4de128310018df7ab37cc1ff7886574b0c2a6ad367c5bad76fbe9d82258866917969283e82d296ec0b35e820bcefe67b98b849f8c41ad582fe",
+				"address": "0xcb98fe0c015a081f16b9fc0918b3e2eed4d5bfb9a3ee"
+			},
+			{
+				"wordlist": "es",
+				"phrase": "minuto exilio calamar moho fútbol taquilla lamer bravo asilo cadena futuro renta piloto dama suelo lado horno feroz grieta toser atento fábula parque jugo",
+				"password": "pässwörd",
+				"seed": "7b535e39a9b9c0eb5659cab841c0acecc6a521d4f784de5affad8b92d5b31eab0e2a15cc2798b6bf2fd7702088beef3043668ff34853c79159f90cf792bc43db",
+				"privateKey": "de8318f2c06cad66d95406c4cd4939b0db5e9a5c6862a020055ff447d9b044ad526ad6cfa88c26eb97919bc0c547beb420a61e55cee9b380ab",
+				"address": "0xcb15b2ab9fad57bad41facfba93cf84a8037568cf7e2"
+			},
+			{
+				"wordlist": "fr",
+				"phrase": "blafard acquérir brasier entourer nation bénéfice cirer limite givre juriste symbole filmer cantine flamme soigneux station diluer gestuel sacoche tapis goutte pliage unique féodal",
+				"password": "pässwörd",
+				"seed": "aa66f88e422f1ee67f284f7e58bd572a74d9b763e015d509d23db106d5b309a8e0a9506b8b88255ab6542d0578fc4ebe8c8353c29efd5dd007b340d0c1ade584",
+				"privateKey": "75c9db0a7060029d77f4da0b430550bbb9f58776627d6c0126571a03dfa299f2b85ab76aefc06b8887e659375331d360aa3d39f458b451aff0",
+				"address": "0xcb03b003a833225b9d5742717c3e07b03ab8b17afa7b"
+			}
+		],
+		"paths": {
+			"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+			"password": "111111",
+			"keys": [
+				{
+					"path": "m",
+					"privateKey": "7a683185af8c7736e1e5d1c65b5937d548f27fe37c50e237743d793103f82843c3ba9a56fa88a7b8d8dd4b649d2f120e71b9637f9ac3718dbd",
+					"address": "0xcb20254e30777140469a3aa168df81182d3d61f9843f"
+				},
+				{
+					"path": "m/0",
+					"privateKey": "7a683185af8c7736e1e5d1c65b5937d548f27fe37c50e237743d793103f82843c3ba9a56fa88a7b8d8dd4b649d2f120e71b9637f9ac3718dbd",
+					"address": "0xcb20254e30777140469a3aa168df81182d3d61f9843f"
+				},
+				{
+					"path": "m/5",
+					"privateKey": "8e3bcec8af478af902c0a35fe77c80e63886c7bca48253584c4b8f9322cd7bcb5afab6786ccfe9826ce6153a3e0bdb5ed008670946c4718dbd",
+					"address": "0xcb8716735690777d689dc73f1940642772707ac559c2"
+				},
+				{
+					"path": "m/01",
+					"privateKey": "426e22aaa07020eb5f320f64d2f50cd1bb66c84ae94399ba8807f32d8675917be3266cb0f934e1722a2a2ebf7fd1a6dbee360db670c4718dbd",
+					"address": "0xcb86ea3c4572675f43dad230eee627756d155e74bd22"
+				},
+				{
+					"path": "m/0'",
+					"privateKey": "32e068af42db445c53a12bec301347b4f42f10b03c9bf492ae8de59bae2d6241342be0803cdcf1559d8a6cdbc93ca133bfe3397812c4718dbd",
+					"address": "0xcb486b3ee3d7993373d9f00b66a1c003738d35231be9"
+				},
+				{
+					"path": "m/5'",
+					"privateKey": "1ee6343c38a126f7125ae10d913427145cae065930b6c01db81cf01d25f39a302e4d61da2a5defcc5a5cd248822c3266433d58efefc3718dbd",
+					"address": "0xcb0867e0a9c8a8f62d3f262b153e0689ffeb0ab80c0d"
+				},
+				{
+					"path": "m/1'/2",
+					"privateKey": "ca163514e4829d494b73ae58f43dcf0929bed6a3427c24bea416ede2792fde786c1bea702020468f2b0dcde6f8bb01f27f82efa3f4c3718dbd",
+					"address": "0xcb57288678002b04378c5164223295a5dee04589da66"
+				},
+				{
+					"path": "m/44'/60'/0'/0/3",
+					"privateKey": "7e8a57fcce1e57c195f106c07243387af85581b82ea541eac5f37378fc2561cef0ce81b0f486d57b6051f27938bfdae25d12306154c4718dbd",
+					"address": "0xcb0355c0e3f4e5069ea595dde4025fec45a57005628a"
+				},
+				{
+					"path": "m/44'/60'/1'/0/0",
+					"privateKey": "7a683185af8c7736e1e5d1c65b5937d548f27fe37c50e237743d793103f82843c3ba9a56fa88a7b8d8dd4b649d2f120e71b9637f9ac3718dbd",
+					"address": "0xcb20254e30777140469a3aa168df81182d3d61f9843f"
+				},
+				{
+					"path": "m/44'/654'/0'/0/2'",
+					"privateKey": "6e66dcd9f7a4d578d5968833437264fbe2acab51ed7f2ea41ceb0de223f7b4a46e89af2c3352842f0b05bb8d5ee497d629f6b5160dc4718dbd",
+					"address": "0xcb9282e0106d8d1abc68df42ee56ea60af53a970954f"
+				}
+			]
+		}
+	},
+	"corebc03": {
+		"phrase": "better artwork flavor fish solve deer orient spread adapt doll attack hour sort copper super income bacon engine skate ill similar wink crack club",
+		"keys": [
+			{
+				"password": "",
+				"path": "m",
+				"seed": "84b3cf9e3a052beac031bb1a41ad460daa9e1855be14b63581dd51a07affe8f9f4b07538da93a91ffcf56dd77c28f7a3d39389a141c72630328eaedc585e658f",
+				"privateKey": "0fb824891dc5959c1372400aa18ededb9794e07b40ef515b12aa8396c1bc690512a46f7af40cdccdd8c5cfd9f369decf562fe9f1880cadaad3",
+				"address": "0xcb76d44a8762eb9ffffdce9370501e884ba6c31ff013"
+			},
+			{
+				"password": "111111",
+				"path": "m",
+				"seed": "c1df56a610fd92afedb1ec838f3a4ab60668e157f3ea802cd587f18e215d25106fcdb47a2bdd9d989365371e602edf31896712c4af6dcbb443a1528b723502a0",
+				"privateKey": "77904e7c4bde641cbdb7019242395df7afa4e8d1c9fba78572120e6abeb6c44c6d64375b7e37f9944cc26094c235b5bb6c6025438aa861ab8b",
+				"address": "0xcb27fc2f96ea4708a9fbaafa39038bde9995c31cf8a3"
+			},
+			{
+				"password": "111111",
+				"path": "m/44'/60'/0'/0/3",
+				"seed": "c1df56a610fd92afedb1ec838f3a4ab60668e157f3ea802cd587f18e215d25106fcdb47a2bdd9d989365371e602edf31896712c4af6dcbb443a1528b723502a0",
+				"privateKey": "f33fbd020f8f8aa20e022bcfbe3fdf8fdd280ba2d8a251b80b3d17d1b8a357b11f0a247ab514a7afd8fc93c75d6d6deef2eb56467ca861ab8b",
+				"address": "0xcb8722f8e10fbe55b88b15f09d5d290ebb046ef1cd3e"
+			},
+			{
+				"password": "pässwörd",
+				"path": "m",
+				"seed": "57abd04d1dfe775b11d7f3c11c1d5bed7eeb6ed5b0351106ff4f8cd83178b6fabedc03c26e2b710d2d411bf1d3a01824201d105ef4ae62b4d53ea86ba487137f",
+				"privateKey": "4ad397b70abc18a54593f0cdb15951b9870d6fe4728dd4b8d0a0d10b267910f9bf027183e551bc0a9109b8896458a638340ea52ed47cd78eae",
+				"address": "0xcb973ef8206028af3c1e5a753b43c66658d7e57eca0e"
+			},
+			{
+				"password": "密码",
+				"path": "m/1",
+				"seed": "47725db791dda82b5346c0f45ea58fca03b9953331d95ec952827d98bc273e49dd932fcf3b6519f4c82316930a18b028a7f39bae059aa8203ce1d712dcedfe49",
+				"privateKey": "8dca161fc3366aa1f3342ff223b13ead2397f94929eaa8a74bee9d19fa132ac2a81b6839c5e2f1e3ed423f695c8c1f41687652e7ec90d4bdf9",
+				"address": "0xcb54f43ecbd919e296e37adebe7c37af2667e18896c9"
+			}
+		]
+	}
+}

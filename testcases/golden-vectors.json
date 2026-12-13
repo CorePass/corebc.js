@@ -178,11 +178,11 @@
 		"defaultPath": "m/44'/654'/0'/0/0",
 		"getAccountPath(0)": "m/44'/654'/0'/0/0",
 		"getIndexedAccountPath(0)": "m/44'/654'/0'/0/0",
-		"getAccountPath(1)": "ERROR: Core cannot derive the account component; use getIndexedAccountPath",
+		"getAccountPath(1)": "m/44'/654'/1'/0/0",
 		"getIndexedAccountPath(1)": "m/44'/654'/0'/0/1",
-		"getAccountPath(5)": "ERROR: Core cannot derive the account component; use getIndexedAccountPath",
+		"getAccountPath(5)": "m/44'/654'/5'/0/0",
 		"getIndexedAccountPath(5)": "m/44'/654'/0'/0/5",
-		"getAccountPath(100)": "ERROR: Core cannot derive the account component; use getIndexedAccountPath",
+		"getAccountPath(100)": "m/44'/654'/100'/0/0",
 		"getIndexedAccountPath(100)": "m/44'/654'/0'/0/100",
 		"mnemonic.fromEntropy": {
 			"entropy": "0x0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
@@ -225,12 +225,42 @@
 			"path": "m/44'/654'/0'/0/5",
 			"privateKey": "0x2b4c9e5a18b20ff68d888ddc4dc3c50023a6f36a4354920a14b81808cbc13fc0e24780fd05ee45166e30a863952b9d9b4e48d6b8b5d3eba1e9"
 		},
-		"hd.derive(m)": "ERROR: unsupported derivation path; Core derives m/44'/654'/0'/0/<index>",
-		"hd.derive(m/0)": "ERROR: unsupported derivation path; Core derives m/44'/654'/0'/0/<index>",
-		"hd.derive(m/1)": "ERROR: unsupported derivation path; Core derives m/44'/654'/0'/0/<index>",
-		"hd.derive(m/0/1)": "ERROR: unsupported derivation path; Core derives m/44'/654'/0'/0/<index>",
-		"hd.derive(m/44'/654'/1'/0/0)": "ERROR: unsupported derivation path; Core derives m/44'/654'/0'/0/<index>",
-		"hd.derive(m/44'/654'/0'/0/0')": "ERROR: unsupported derivation path; Core derives m/44'/654'/0'/0/<index>",
+		"hd.derive(m)": {
+			"address": "0xcb92fc0f6ce594fb25f4291993cb1dde696565303a03",
+			"depth": 5,
+			"path": "m/44'/654'/0'/0/0",
+			"privateKey": "0x1744a883f4bde3dc3cc29aef03da8155a76823488b8dea2e7399ffd2be0010810ba7ce14077e8e45a2f53629c20683b9e7c1de93ffd3eba1e9"
+		},
+		"hd.derive(m/0)": {
+			"address": "0xcb92fc0f6ce594fb25f4291993cb1dde696565303a03",
+			"depth": 5,
+			"path": "m/44'/654'/0'/0/0",
+			"privateKey": "0x1744a883f4bde3dc3cc29aef03da8155a76823488b8dea2e7399ffd2be0010810ba7ce14077e8e45a2f53629c20683b9e7c1de93ffd3eba1e9"
+		},
+		"hd.derive(m/1)": {
+			"address": "0xcb7155aff7aaee2b43488182b3c27d30c6db0ff36fa9",
+			"depth": 5,
+			"path": "m/44'/654'/0'/0/1",
+			"privateKey": "0x0ba9ca41a928eae78b5de16c03ae406c127608f7b884785faffe5de53dec5dc9f389ed398ebd2cc2b2f7df70d94efe29c3a1d38fe1d3eba1e9"
+		},
+		"hd.derive(m/0/1)": {
+			"address": "0xcb7155aff7aaee2b43488182b3c27d30c6db0ff36fa9",
+			"depth": 5,
+			"path": "m/44'/654'/0'/0/1",
+			"privateKey": "0x0ba9ca41a928eae78b5de16c03ae406c127608f7b884785faffe5de53dec5dc9f389ed398ebd2cc2b2f7df70d94efe29c3a1d38fe1d3eba1e9"
+		},
+		"hd.derive(m/44'/654'/1'/0/0)": {
+			"address": "0xcb92fc0f6ce594fb25f4291993cb1dde696565303a03",
+			"depth": 5,
+			"path": "m/44'/654'/0'/0/0",
+			"privateKey": "0x1744a883f4bde3dc3cc29aef03da8155a76823488b8dea2e7399ffd2be0010810ba7ce14077e8e45a2f53629c20683b9e7c1de93ffd3eba1e9"
+		},
+		"hd.derive(m/44'/654'/0'/0/0')": {
+			"address": "0xcb496f02d6124d564b4bafb5f912683079dfa31137ba",
+			"depth": 5,
+			"path": "m/44'/654'/0'/0/0'",
+			"privateKey": "0xf7284d7fba63ff28371f91976c14c191c8681205777c92d076c9b826739a962e5ed60652f9570fd1e939b18dc3684adc6d76c81b70d3eba1e9"
+		},
 		"hd.derive(m/44'/654'/0'/0/x)": "ERROR: unsupported derivation path; Core derives m/44'/654'/0'/0/<index>",
 		"hd.deriveChild(0)": {
 			"address": "0xcb92fc0f6ce594fb25f4291993cb1dde696565303a03",
@@ -443,8 +473,20 @@
 			"last": "zuppa",
 			"second": "abbaglio"
 		},
-		"ja": "ERROR: BIP39 Wordlist for ja",
-		"ko": "ERROR: BIP39 Wordlist for ko",
+		"ja": {
+			"checksum": "0x7990967873b88648c6eb76c002e08ff6b5ffa0d727d9330ee7b4dc41b113dea8",
+			"first": "あいこくしん",
+			"indexOfFirst": 0,
+			"last": "われる",
+			"second": "あいさつ"
+		},
+		"ko": {
+			"checksum": "0xea1d582350d7eaa76c465e5d6d1b9d9e36bb5d656b8e4857fe5d7d840a364c6b",
+			"first": "가격",
+			"indexOfFirst": 0,
+			"last": "힘껏",
+			"second": "가끔"
+		},
 		"pt": {
 			"checksum": "0xf097fb95d488b6979bb2b62df2503b70566dd24c67f4bdd2150d21e05db39f7b",
 			"first": "abacate",
@@ -459,7 +501,19 @@
 			"last": "zvuk",
 			"second": "abatis"
 		},
-		"zh_cn": "ERROR: BIP39 Wordlist for zh_cn",
-		"zh_tw": "ERROR: BIP39 Wordlist for zh_tw"
+		"zh_cn": {
+			"checksum": "0xfe23c5025883a320548de4aeb6757b7093fc5855ec1de80b7a6864ec810c7502",
+			"first": "的",
+			"indexOfFirst": 0,
+			"last": "歇",
+			"second": "一"
+		},
+		"zh_tw": {
+			"checksum": "0xaaa5f6894e162740dd03cbdc3b3a8f49992e9cd048cc960bffffd7c8f692a70d",
+			"first": "的",
+			"indexOfFirst": 0,
+			"last": "歇",
+			"second": "一"
+		}
 	}
 }

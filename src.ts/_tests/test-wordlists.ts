@@ -123,3 +123,66 @@ describe("German mnemonic wordlist", () => {
 		);
 	});
 });
+
+// SHA-256 of each list (NFKD, newline-terminated) and sample words, taken
+// from go-bip39's word lists, the ones go-core uses.
+const cjkLists = [
+	[
+		"ja",
+		"2eed0aef492291e061633d7ad8117f1a2b03eb80a29d0e4e3117ac2528d05ffd",
+		["あいこくしん", "そうご", "われる"],
+	],
+	[
+		"ko",
+		"9e95f86c167de88f450f0aaf89e87f6624a57f973c67b516e338e8e8b8897f60",
+		["가격", "신념", "힘껏"],
+	],
+	[
+		"zh_cn",
+		"5c5942792bd8340cb8b27cd592f1015edf56a8c5b26276ee18a482428e7c5726",
+		["的", "鼓", "歇"],
+	],
+	[
+		"zh_tw",
+		"417b26b3d8500a4ae3d59717d7011952db6fc2fb84b807f3f94ac734e89c1b5f",
+		["的", "鼓", "歇"],
+	],
+] as const;
+
+describe("Japanese, Korean and Chinese mnemonic wordlists", () => {
+	// These lists failed their own checksum (computed with SHA3-256 against
+	// Keccak-256 constants) and threw on first use up to 1.1.2-rc.2.
+	for (const [locale, digest, samples] of cjkLists) {
+		it(`loads the BIP-39 ${locale} list`, () => {
+			const wordlist = wordlists[locale];
+			const words = Array.from({ length: 2048 }, (_, i) =>
+				wordlist.getWord(i).normalize("NFKD"),
+			);
+			assert.equal(new Set(words).size, 2048);
+			assert.equal(
+				createHash("sha256")
+					.update(words.join("\n") + "\n")
+					.digest("hex"),
+				digest,
+			);
+			for (const [i, index] of [0, 1000, 2047].entries()) {
+				assert.equal(words[index], samples[i].normalize("NFKD"));
+				assert.equal(wordlist.getWordIndex(wordlist.getWord(index)), index);
+			}
+		});
+
+		it(`round-trips ${locale} phrases`, () => {
+			for (const bytes of [16, 24, 32]) {
+				const entropy = "0x" + "a5".repeat(bytes);
+				const mnemonic = Mnemonic.fromEntropy(entropy, "", wordlists[locale]);
+				assert.equal(
+					Mnemonic.fromPhrase({
+						phrase: mnemonic.phrase,
+						wordlist: wordlists[locale],
+					}).entropy,
+					entropy,
+				);
+			}
+		});
+	}
+});

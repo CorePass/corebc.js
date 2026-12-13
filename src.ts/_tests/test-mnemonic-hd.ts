@@ -13,10 +13,10 @@
  *
  *    - Derivation is flat. The Ed448 primitive walks straight from the seed to
  *      ``m/44'/654'/0'/0/<index>`` (Core's coin type is 654) and the
- *      intermediate BIP-44 nodes are never materialised. Only that one path
- *      shape, plus the legacy coin-type-60 spelling kept for old keystores, is
- *      accepted; every other path is refused rather than silently answered
- *      with an unrelated account's key. That strictness is deliberate.
+ *      intermediate BIP-44 nodes are never materialised, so a path selects
+ *      only its final index. Every path earlier releases accepted still
+ *      resolves to the key they derived for it (see test-wallet-interop.ts);
+ *      nodes are labelled with the path that actually derives them.
  *
  *  Existing coverage lives in test-keystore.ts (keystore formats and KDF
  *  limits), test-wordlists.ts (non-English wordlists) and test-golden.ts
@@ -468,25 +468,68 @@ describe("Mnemonic: seed derivation and password", () => {
 		assert.equal(mnemonic.computeSeed(), seed, "deterministic");
 	});
 
-	it("matches BIP-39 with a Unicode passphrase on every mnemonic entry point", () => {
+	it("keeps corebc's Unicode password encoding on every mnemonic entry point", () => {
+		// Wallets made with any published corebc must keep opening, so the
+		// default is the encoding those releases used (the password's UTF-8
+		// bytes encoded as UTF-8 again), without Unicode normalization.
+		// Vectors from the published corebc 1.1.1 package.
 		const phrase = "abandon ".repeat(11) + "about";
-		// Independent PBKDF2-HMAC-SHA512 vector over NFKD UTF-8.
-		const expected =
-			"0d02d87e72ac4f3c2f2b782309d759672b1bfdc60263be08c188007731870434ef952d7061cf5bcef1301d75d45ae91d2986ff844829bd15607a26851f8f4ca6";
-		for (const password of ["Café 🔑", "Cafe\u0301 🔑"]) {
+		for (const [password, expected] of [
+			[
+				"Caf\u00e9 \u{1F511}",
+				"046fdb8458428d99c6d592bf461a2b2007ea9af7e62654c22ab5145b18175fde893a4b4d58b09d7fdc395c25197e3687020f1bd6b36fe7cee50a912328fb70f8",
+			],
+			[
+				"Cafe\u0301 \u{1F511}",
+				"81d9697e6985f750bc9ddba877155ff610356d3fa828fd7364be8c320a5dc8aa7230b54b4bd219527502b6b46d7c438e702ad5e171d165da9eff800fd74d5599",
+			],
+		]) {
 			assert.equal(
 				Mnemonic.fromPhrase({ phrase, password }).computeSeed(),
 				expected,
 			);
-			assert.equal(
-				HDNodeWallet.mnemonicToSeed(phrase.split(" ").join("\u3000"), password),
-				expected,
-			);
+			assert.equal(HDNodeWallet.mnemonicToSeed(phrase, password), expected);
 			assert.equal(
 				Wallet.fromPhrase({ phrase, password, prefix: PREFIX }).address,
 				Wallet.fromSeed({ seed: expected, prefix: PREFIX }).address,
 			);
 		}
+	});
+
+	it("encodes a Unicode password once with seedVariant go-core, as go-core does", () => {
+		const phrase = "abandon ".repeat(11) + "about";
+		const password = "Cafe\u0301 \u{1F511}";
+		// Independent PBKDF2-HMAC-SHA512 vector over the UTF-8 of the phrase
+		// and of "mnemonic" + password, which is go-bip39's NewSeed.
+		const expected =
+			"0d02d87e72ac4f3c2f2b782309d759672b1bfdc60263be08c188007731870434ef952d7061cf5bcef1301d75d45ae91d2986ff844829bd15607a26851f8f4ca6";
+		assert.equal(
+			Mnemonic.fromPhrase({ phrase, password }).computeSeed("go-core"),
+			expected,
+		);
+		assert.equal(
+			HDNodeWallet.mnemonicToSeed(phrase, password, "go-core"),
+			expected,
+		);
+		const address = Wallet.fromSeed({ seed: expected, prefix: PREFIX }).address;
+		assert.equal(
+			Wallet.fromPhrase({
+				phrase,
+				password,
+				prefix: PREFIX,
+				seedVariant: "go-core",
+			}).address,
+			address,
+		);
+		assert.equal(
+			HDNodeWallet.fromMnemonic(
+				Mnemonic.fromPhrase({ phrase, password }),
+				PREFIX,
+				undefined,
+				"go-core",
+			).address,
+			address,
+		);
 	});
 
 	it("gives every strength its own seed", () => {
@@ -988,11 +1031,25 @@ describe("HDNodeWallet: account derivation", () => {
 		}
 	});
 
-	it("deriveChild rejects account indices at or above 2**31", () => {
+	it("deriveChild treats indices from 2**31 as hardened, as go-core does", () => {
+		const wallet = hd();
+		for (const index of [HardenedBit, HardenedBit + 5, 2 ** 32 - 1]) {
+			const child = wallet.deriveChild(index);
+			const label = `m/44'/654'/0'/0/${index - HardenedBit}'`;
+			assert.equal(child.path, label, String(index));
+			assert.equal(child.index, index);
+			assert.equal(wallet.derivePath(label).privateKey, child.privateKey);
+			assert.notEqual(
+				child.privateKey,
+				wallet.deriveChild(index - HardenedBit).privateKey,
+				"hardened and plain children differ",
+			);
+		}
+	});
+
+	it("deriveChild rejects indices that do not fit in 32 bits", () => {
 		const wallet = hd();
 		for (const index of [
-			HardenedBit,
-			HardenedBit + 5,
 			2 ** 32,
 			2 ** 32 + 5,
 			2 ** 33 + 5,
@@ -1043,21 +1100,43 @@ describe("HDNodeWallet: canonical path enforcement", () => {
 		}
 	});
 
-	it("rejects every non-canonical path rather than answering with another key", () => {
+	it("resolves every path earlier releases accepted to the key they derived", () => {
+		// Up to 1.1.2-rc.2 every path component was derived from the seed
+		// directly, so only the last one selected the key ("m" alone being
+		// index 0). Wallets and keystores stored such paths, so they must keep
+		// opening the same key; the node is relabelled with its real path.
+		const wallet = hd();
+		for (const [path, index] of [
+			["m", 0],
+			["m/0", 0],
+			["m/1", 1],
+			["m/0/1", 1],
+			["m/44'", HardenedBit + 44],
+			["m/44'/654'", HardenedBit + 654],
+			["m/44'/654'/0'/0", 0],
+			["m/44'/654'/1'/0/0", 0], // the account component is not derivable
+			["m/44'/654'/0'/1/0", 0], // nor is the change branch
+			["m/44'/654'/0'/0/0'", HardenedBit], // hardened index
+			["m/44'/654'/0'/0/0/3", 3], // a level too deep
+			["m/44'/654/0'/0/2", 2], // coin type not hardened
+			["m/44'/61'/0'/0/0", 0], // some other coin
+			["m/44'/0'/0'/0/4", 4],
+		] as const) {
+			const child = wallet.derivePath(path);
+			const expected = wallet.deriveChild(index);
+			assert.equal(child.privateKey, expected.privateKey, path);
+			assert.equal(child.index, index, path);
+			assert.equal(child.path, expected.path, path);
+		}
+	});
+
+	it("rejects a path no release could derive rather than guessing a key", () => {
 		const wallet = hd();
 		for (const path of [
-			"m",
-			"m/0",
-			"m/1",
-			"m/0/1",
-			"m/44'",
-			"m/44'/654'",
-			"m/44'/654'/0'/0",
 			"m/44'/654'/0'/0/",
-			"m/44'/654'/1'/0/0", // a different account
-			"m/44'/654'/0'/1/0", // the change branch
-			"m/44'/654'/0'/0/0'", // hardened index
-			"m/44'/654'/0'/0/0/0", // a level too deep
+			"m//0",
+			"m/0''",
+			"m/'",
 			"m/44'/654'/0'/0/x",
 			"m/44'/654'/0'/0/-1",
 			"m/44'/654'/0'/0/1.5",
@@ -1065,9 +1144,6 @@ describe("HDNodeWallet: canonical path enforcement", () => {
 			"m/44'/654'/0'/0/+1",
 			"m/44'/654'/0'/0/0x1",
 			"m/44'/654'/0'/0/ 1",
-			"m/44'/654/0'/0/0", // coin type not hardened
-			"m/44'/61'/0'/0/0", // some other coin
-			"m/44'/0'/0'/0/0",
 			"44'/654'/0'/0/0", // no master component
 			"M/44'/654'/0'/0/0", // wrong case
 			"m/44'/654'/0'/0/0 ",
@@ -1158,17 +1234,18 @@ describe("HDNodeWallet: canonical path enforcement", () => {
 		}
 	});
 
-	it("directs getAccountPath callers to the indexed pattern for account 1 and up", () => {
-		// The primitive pins the account component to 0', so this pattern
-		// cannot address a second account; refusing beats returning a path
-		// that derives an unrelated key.
+	it("keeps getAccountPath opening account index 0, as every release did", () => {
+		// The primitive pins the account component to 0', so these paths
+		// cannot address a second key. Earlier releases returned them anyway
+		// and derived index 0 from each, and wallets were made that way, so
+		// they keep resolving there; getIndexedAccountPath addresses keys.
 		assert.equal(getAccountPath(0), "m/44'/654'/0'/0/0");
+		const wallet = hd();
 		for (const index of [1, 2, 5, 100, HardenedBit - 1]) {
-			assert.throws(
-				() => getAccountPath(index),
-				/use getIndexedAccountPath/,
-				String(index),
-			);
+			const path = getAccountPath(index);
+			assert.equal(path, `m/44'/654'/${index}'/0/0`);
+			assert.equal(wallet.derivePath(path).privateKey, wallet.privateKey);
+			assert.equal(wallet.derivePath(path).path, defaultPath);
 		}
 		for (const index of [-1, HardenedBit, 2 ** 40]) {
 			assert.throws(

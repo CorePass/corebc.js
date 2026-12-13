@@ -12,6 +12,7 @@ import type { BytesLike } from "../utils/index.js";
 import type { Wordlist } from "../wordlists/index.js";
 import { legacySha256 } from "../crypto/sha3.js";
 import { mnemonicToSeed } from "./mnemonicToSeed.js";
+import type { MnemonicSeedVariant } from "./mnemonicToSeed.js";
 
 // Returns a byte with the MSB bits set
 function getUpperMask(bits: number): number {
@@ -183,10 +184,13 @@ export class Mnemonic {
 	}
 
 	/**
-	 *  Returns the seed for the mnemonic.
+	 *  Returns the seed for the mnemonic, as unprefixed lower-case hex.
+	 *
+	 *  %%variant%% selects which implementation's derivation to match; it
+	 *  defaults to ``"corebc"``. See [[MnemonicSeedVariant]].
 	 */
-	computeSeed(): string {
-		return mnemonicToSeed(this.phrase, this.password);
+	computeSeed(variant?: null | MnemonicSeedVariant): string {
+		return mnemonicToSeed(this.phrase, this.password, variant);
 	}
 
 	/**

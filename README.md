@@ -47,6 +47,33 @@ with the caller. Core uses 57-byte Ed448 private and public keys and
 network-prefixed addresses; Ethereum secp256k1 keys are not interchangeable.
 Keep private keys and recovery phrases out of logs and source control.
 
+### Restoring wallets
+
+Keys are derived at `m/44'/654'/0'/0/<index>` (CIP-99), as in go-core and the
+CorePass app, so a recovery phrase opens the same accounts in all of them:
+
+```ts
+import { Wallet, getIndexedAccountPath, networkIdToPrefix } from "corebc";
+
+const prefix = networkIdToPrefix(1);
+const account0 = Wallet.fromPhrase({ phrase, password: pin, prefix });
+const account3 = account0.deriveChild(3); // or derivePath(getIndexedAccountPath(3))
+```
+
+Paths saved by earlier corebc releases, such as `"m"`, still open the key those
+releases derived. A mnemonic password with non-ASCII characters is the one case
+where implementations derive different seeds; pass `seedVariant` to match the
+wallet's origin:
+
+| Wallet made by                                   | `seedVariant`        |
+| ------------------------------------------------ | -------------------- |
+| corebc 0.4.1 and later                           | `"corebc"` (default) |
+| go-core or the CorePass app (non-ASCII password) | `"go-core"`          |
+| corebc 0.3.0 to 0.4.0 (any password)             | `"corebc-0.3"`       |
+
+With an ASCII password, or none, `"corebc"` and `"go-core"` are identical.
+CorePass PINs are digits, so CorePass wallets open without the option.
+
 `SigningKey.computeSharedSecret` returns the 56-byte X448 shared secret used by
 go-core, accepting the peer's 57-byte Ed448 public key. This changes the 57-byte
 Edwards-point result returned by version 1.1.0. Applications using the previous
