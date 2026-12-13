@@ -1,6 +1,6 @@
 {
 	"name": "corebc",
-	"version": "1.1.2-rc.5",
+	"version": "1.1.2-rc.6",
 	"author": "CorePass",
 	"description": "A complete and compact CoreBC library, for Dapps, wallets and any other tools.",
 	"browser": {
@@ -21,7 +21,7 @@
 		"buffer": "^6.0.3",
 		"tslib": "2.9.1",
 		"utf8": "^3.0.0",
-		"ws": "8.22.1"
+		"ws": "8.23.2"
 	},
 	"devDependencies": {
 		"@rollup/plugin-commonjs": "^29.0.3",
@@ -151,5 +151,9 @@
 	},
 	"bugs": {
 		"url": "https://github.com/CorePass/corebc.js/issues"
+	},
+	"overrides": {
+		"glob": "^15.0.3",
+		"minimatch": "^11.0.13"
 	}
 }
