@@ -1,6 +1,6 @@
 {
 	"name": "corebc",
-	"version": "1.1.2-rc.6",
+	"version": "1.1.2-rc.7",
 	"author": "CorePass",
 	"description": "A complete and compact CoreBC library, for Dapps, wallets and any other tools.",
 	"browser": {
