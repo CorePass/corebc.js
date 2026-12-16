@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.2-rc
+## 1.1.2
 
 - Update `ws` to 8.23.2 for GHSA-37g9-w4hg-h9qr (memory exhaustion through
   unbounded automatic pong responses). Development installs override `glob` and
