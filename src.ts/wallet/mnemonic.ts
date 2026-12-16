@@ -12,6 +12,7 @@ import type { BytesLike } from "../utils/index.js";
 import type { Wordlist } from "../wordlists/index.js";
 import { legacySha256 } from "../crypto/sha3.js";
 import { mnemonicToSeed } from "./mnemonicToSeed.js";
+import type { MnemonicSeedVariant } from "./mnemonicToSeed.js";
 
 // Returns a byte with the MSB bits set
 function getUpperMask(bits: number): number {
@@ -33,7 +34,9 @@ function mnemonicToEntropy(
 		wordlist = LangEn.wordlist();
 	}
 
-	const words = wordlist.split(mnemonic);
+	// Surrounding whitespace is ignored, as the CorePass app's recovery screen
+	// does; it cannot change which words, or which wallet, the phrase means.
+	const words = wordlist.split(mnemonic.trim());
 	assertArgument(
 		words.length % 3 === 0 && words.length >= 12 && words.length <= 24,
 		"invalid mnemonic length",
@@ -183,10 +186,13 @@ export class Mnemonic {
 	}
 
 	/**
-	 *  Returns the seed for the mnemonic.
+	 *  Returns the seed for the mnemonic, as unprefixed lower-case hex.
+	 *
+	 *  %%variant%% selects which implementation's derivation to match; it
+	 *  defaults to ``"corebc"``. See [[MnemonicSeedVariant]].
 	 */
-	computeSeed(): string {
-		return mnemonicToSeed(this.phrase, this.password);
+	computeSeed(variant?: null | MnemonicSeedVariant): string {
+		return mnemonicToSeed(this.phrase, this.password, variant);
 	}
 
 	/**

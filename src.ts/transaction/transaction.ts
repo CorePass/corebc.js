@@ -2,8 +2,8 @@ import { getAddress } from "../address/index.js";
 import { sha256, Signature, SigningKey } from "../crypto/index.js";
 import {
 	getBytes,
-	getBigInt,
 	getNumber,
+	getUint,
 	hexlify,
 	assert,
 	assertArgument,
@@ -73,6 +73,13 @@ export interface TransactionLike<A = string> {
 	 *  The signature provided by the sender.
 	 */
 	signature?: null | SignatureLike;
+
+	/**
+	 *  The signature under the name [[Transaction-toJSON]] historically
+	 *  emitted. Prefer %%signature%%; this is read only when %%signature%%
+	 *  is absent.
+	 */
+	sig?: null | SignatureLike;
 }
 
 function handleAddress(value: string): null | string {
@@ -138,6 +145,47 @@ const transactionFields = [
 	{ name: "value", maxLength: 32, numeric: true },
 	{ name: "data" },
 ];
+
+// Ethereum field names that have a Core equivalent. Accepting these silently
+// would produce a transaction with the Core field left at its default, so they
+// are rejected with the replacement named in the error.
+const renamedEthereumFields: { [key: string]: string } = {
+	chainId: "networkId",
+	gas: "energyLimit",
+	gasLimit: "energyLimit",
+	gasPrice: "energyPrice",
+};
+
+// Ethereum field names with no Core equivalent at all.
+const unsupportedEthereumFields = [
+	"maxFeePerGas",
+	"maxPriorityFeePerGas",
+	"accessList",
+	"blobs",
+	"blobVersionedHashes",
+	"maxFeePerBlobGas",
+	"kzg",
+	"authorizationList",
+];
+
+function rejectEthereumFields(tx: any): void {
+	for (const key in renamedEthereumFields) {
+		assertArgument(
+			tx[key] == null,
+			`unsupported Ethereum field "${key}"; use "${renamedEthereumFields[key]}" instead`,
+			`tx.${key}`,
+			tx[key],
+		);
+	}
+	for (const key of unsupportedEthereumFields) {
+		assertArgument(
+			tx[key] == null,
+			`unsupported Ethereum field "${key}"; Core has no equivalent`,
+			`tx.${key}`,
+			tx[key],
+		);
+	}
+}
 
 const allowedTransactionKeys: { [key: string]: boolean } = {
 	networkId: true,
@@ -237,7 +285,7 @@ export class Transaction implements TransactionLike<string> {
 		return this.#nonce;
 	}
 	set nonce(value: BigNumberish) {
-		this.#nonce = getNumber(value, "value");
+		this.#nonce = getNumber(getUint(value, "nonce"), "nonce");
 	}
 
 	/**
@@ -247,7 +295,7 @@ export class Transaction implements TransactionLike<string> {
 		return this.#energyLimit;
 	}
 	set energyLimit(value: BigNumberish) {
-		this.#energyLimit = getBigInt(value);
+		this.#energyLimit = getUint(value, "energyLimit");
 	}
 
 	/**
@@ -264,7 +312,7 @@ export class Transaction implements TransactionLike<string> {
 		return value;
 	}
 	set energyPrice(value: null | BigNumberish) {
-		this.#energyPrice = value == null ? null : getBigInt(value, "energyPrice");
+		this.#energyPrice = value == null ? null : getUint(value, "energyPrice");
 	}
 
 	/**
@@ -285,7 +333,7 @@ export class Transaction implements TransactionLike<string> {
 		return this.#value;
 	}
 	set value(value: BigNumberish) {
-		this.#value = getBigInt(value, "value");
+		this.#value = getUint(value, "value");
 	}
 
 	/**
@@ -295,7 +343,7 @@ export class Transaction implements TransactionLike<string> {
 		return this.#networkId;
 	}
 	set networkId(value: BigNumberish) {
-		this.#networkId = getBigInt(value);
+		this.#networkId = getUint(value, "networkId");
 	}
 
 	/**
@@ -318,7 +366,7 @@ export class Transaction implements TransactionLike<string> {
 		this.#energyPrice = null;
 		this.#data = "0x";
 		this.#value = BigInt(0);
-		this.#networkId = BigInt(0);
+		this.#networkId = BigInt(10);
 		this.#sig = null;
 	}
 
@@ -423,6 +471,8 @@ export class Transaction implements TransactionLike<string> {
 			return v.toString();
 		};
 
+		const signature = this.signature ? this.signature : null;
+
 		return {
 			to: this.to,
 			data: this.data,
@@ -431,7 +481,11 @@ export class Transaction implements TransactionLike<string> {
 			energyPrice: s(this.energyPrice),
 			value: s(this.value),
 			networkId: s(this.networkId),
-			sig: this.signature ? this.signature : null,
+			// `signature` is the key Transaction.from reads, so without it the
+			// output could not be fed back in. `sig` is the name this method
+			// has always emitted and is kept so existing callers still find it.
+			signature,
+			sig: signature,
 		};
 	}
 
@@ -448,6 +502,9 @@ export class Transaction implements TransactionLike<string> {
 			const payload = getBytes(tx);
 			return Transaction.from(parse(payload));
 		}
+
+		rejectEthereumFields(tx);
+
 		const result = new Transaction();
 		if (tx.to != null) {
 			result.to = tx.to;
@@ -470,8 +527,12 @@ export class Transaction implements TransactionLike<string> {
 		if (tx.networkId != null) {
 			result.networkId = tx.networkId;
 		}
+		// Older JSON carries the signature under `sig`, which is what this
+		// class used to emit, so accept either spelling.
 		if (tx.signature != null) {
 			result.signature = tx.signature;
+		} else if (tx.sig != null) {
+			result.signature = tx.sig;
 		}
 
 		if (tx.hash != null) {

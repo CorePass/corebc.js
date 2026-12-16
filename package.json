@@ -1,6 +1,6 @@
 {
 	"name": "corebc",
-	"version": "1.1.1",
+	"version": "1.1.2",
 	"author": "CorePass",
 	"description": "A complete and compact CoreBC library, for Dapps, wallets and any other tools.",
 	"browser": {
@@ -14,15 +14,14 @@
 		"./lib.esm/wordlists/wordlists.js": "./lib.esm/wordlists/wordlists-browser.js"
 	},
 	"dependencies": {
+		"@noble/curves": "2.4.0",
 		"@noble/hashes": "2.4.0",
-		"@types/node": "26.6.5",
+		"@types/node": "26.6.6",
 		"aes-js": "3.1.2",
-		"bcrypto": "^5.5.2",
-		"bn.js": "^5.2.5",
 		"buffer": "^6.0.3",
-		"tslib": "2.8.1",
+		"tslib": "2.9.1",
 		"utf8": "^3.0.0",
-		"ws": "8.22.0"
+		"ws": "8.23.2"
 	},
 	"devDependencies": {
 		"@rollup/plugin-commonjs": "^29.0.3",
@@ -32,10 +31,12 @@
 		"@types/mocha": "10.0.10",
 		"@types/semver": "7.8.0",
 		"@types/utf8": "^3.0.3",
+		"bcrypto": "^5.5.2",
+		"bn.js": "^5.2.5",
 		"c8": "12.0.0",
 		"mocha": "12.0.3",
 		"prettier": "^3.9.10",
-		"rollup": "4.65.0",
+		"rollup": "4.67.2",
 		"semver": "7.8.5",
 		"typescript": "7.0.2",
 		"uglify-js": "3.19.3"
@@ -126,8 +127,9 @@
 		"test-commonjs": "mocha  ./lib.commonjs/_tests/test-*.js",
 		"test-coverage": "c8 -o output -r lcov -r text npm run test-esm",
 		"test-esm": "mocha  ./lib.esm/_tests/test-*.js",
-		"check": "npm run build-all && npm run lint && npm test && npm run test-package",
+		"check": "npm run build-all && npm run lint && npm test && npm run test-package && npm run test-bundler",
 		"test-package": "node scripts/test-package.mjs",
+		"test-bundler": "node scripts/test-bundler.mjs",
 		"prepack": "npm run build-all"
 	},
 	"sideEffects": false,
@@ -148,5 +150,9 @@
 	},
 	"bugs": {
 		"url": "https://github.com/CorePass/corebc.js/issues"
+	},
+	"overrides": {
+		"glob": "^15.0.3",
+		"minimatch": "^11.0.13"
 	}
 }

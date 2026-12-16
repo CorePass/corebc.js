@@ -1,19 +1,11 @@
-import { assert } from "../utils/index.js";
-
-import { AnkrProvider } from "./provider-ankr.js";
-import { AlchemyProvider } from "./provider-alchemy.js";
-import { CloudflareProvider } from "./provider-cloudflare.js";
-import { InfuraProvider } from "./provider-infura.js";
-//import { PocketProvider } from "./provider-pocket.js";
-import { QuickNodeProvider } from "./provider-quicknode.js";
-
-import { FallbackProvider } from "./provider-fallback.js";
+import { assert, assertArgument } from "../utils/index.js";
+import { Network } from "./network.js";
 import { JsonRpcProvider } from "./provider-jsonrpc.js";
 import { WebSocketProvider } from "./provider-websocket.js";
 
 import type { AbstractProvider } from "./abstract-provider.js";
 import type { Networkish } from "./network.js";
-import { WebSocketLike } from "./provider-websocket.js";
+import type { WebSocketLike } from "./provider-websocket.js";
 
 function isWebSocketLike(value: any): value is WebSocketLike {
 	return (
@@ -23,100 +15,46 @@ function isWebSocketLike(value: any): value is WebSocketLike {
 	);
 }
 
+/**
+ *  Connects to the public Core Mainnet (the default) or Devin RPC.
+ *  The provider checks the node's network ID against the selected profile.
+ *  Pass an HTTP(S) URL, WebSocket URL or WebSocket connection to use your own node.
+ *  Named profiles each use a single endpoint and accept no backend options.
+ */
 export function getDefaultProvider(
-	network: string | Networkish | WebSocketLike,
+	network?: Networkish | WebSocketLike,
 	options?: any,
 ): AbstractProvider {
-	if (options == null) {
-		options = {};
-	}
-
-	if (typeof network === "string" && network.match(/^https?:/)) {
+	if (typeof network === "string" && /^https?:/i.test(network)) {
 		return new JsonRpcProvider(network);
 	}
-
 	if (
-		(typeof network === "string" && network.match(/^wss?:/)) ||
+		(typeof network === "string" && /^wss?:/i.test(network)) ||
 		isWebSocketLike(network)
 	) {
 		return new WebSocketProvider(network);
 	}
 
-	const providers: Array<AbstractProvider> = [];
+	assertArgument(
+		options == null || Object.keys(options).length === 0,
+		"Core RPC profiles do not accept backend options",
+		"options",
+		"[ REDACTED ]",
+	);
 
-	if (options.alchemy !== "-") {
-		try {
-			providers.push(new AlchemyProvider(network, options.alchemy));
-		} catch (error) {
-			console.log(error);
-		}
+	const profile = Network.from(network);
+	if (profile.name === "mainnet" && profile.networkId === 1n) {
+		return new JsonRpcProvider("https://xcbapi.coreblockchain.net/", profile);
 	}
-
-	if (options.ankr !== "-" && options.ankr != null) {
-		try {
-			providers.push(new AnkrProvider(network, options.ankr));
-		} catch (error) {
-			console.log(error);
-		}
+	if (profile.name === "devin" && profile.networkId === 3n) {
+		return new JsonRpcProvider("https://xcbapi.corecoin.cc/", profile);
 	}
-
-	if (options.cloudflare !== "-") {
-		try {
-			providers.push(new CloudflareProvider(network));
-		} catch (error) {
-			console.log(error);
-		}
-	}
-
-	if (options.infura !== "-") {
-		try {
-			let projectId = options.infura;
-			let projectSecret: undefined | string = undefined;
-			if (typeof projectId === "object") {
-				projectSecret = projectId.projectSecret;
-				projectId = projectId.projectId;
-			}
-			providers.push(new InfuraProvider(network, projectId, projectSecret));
-		} catch (error) {
-			console.log(error);
-		}
-	}
-	/*
-    if (options.pocket !== "-") {
-        try {
-            let appId = options.pocket;
-            let secretKey: undefined | string = undefined;
-            let loadBalancer: undefined | boolean = undefined;
-            if (typeof(appId) === "object") {
-                loadBalancer = !!appId.loadBalancer;
-                secretKey = appId.secretKey;
-                appId = appId.appId;
-            }
-            providers.push(new PocketProvider(network, appId, secretKey, loadBalancer));
-        } catch (error) { console.log(error); }
-    }
-*/
-	if (options.quicknode !== "-") {
-		try {
-			let token = options.quicknode;
-			providers.push(new QuickNodeProvider(network, token));
-		} catch (error) {
-			console.log(error);
-		}
-	}
-
 	assert(
-		providers.length,
-		"unsupported default network",
+		false,
+		"no public Core RPC for this network; pass a node URL",
 		"UNSUPPORTED_OPERATION",
 		{
 			operation: "getDefaultProvider",
 		},
 	);
-
-	if (providers.length === 1) {
-		return providers[0];
-	}
-
-	return new FallbackProvider(providers);
 }

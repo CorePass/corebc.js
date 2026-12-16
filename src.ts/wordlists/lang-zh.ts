@@ -27,7 +27,7 @@ function loadWords(locale: string): Array<string> {
 		return _wordlist[locale] as Array<string>;
 	}
 
-	const wordlist = [];
+	const wordlist: Array<string> = [];
 
 	let deltaOffset = 0;
 	for (let i = 0; i < 2048; i++) {
@@ -50,7 +50,7 @@ function loadWords(locale: string): Array<string> {
 	}
 
 	// Verify the computed list matches the official list
-	const checksum = id(wordlist.join("\n") + "\n");
+	const checksum = id(wordlist.join("\n") + "\n", true);
 	/* c8 ignore start */
 	if (checksum !== Checks[locale]) {
 		throw new Error(`BIP39 Wordlist for ${locale} (Chinese) FAILED`);
