@@ -42,3 +42,4 @@ export { Wallet } from "./wallet.js";
 
 export type { CrowdsaleAccount } from "./json-crowdsale.js";
 export type { KeystoreAccount, EncryptOptions } from "./json-keystore.js";
+export type { MnemonicSeedVariant } from "./mnemonicToSeed.js";

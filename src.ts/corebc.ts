@@ -24,7 +24,15 @@ export {
 	Typed,
 } from "./abi/index.js";
 
-export { getAddress, networkIdToPrefix } from "./address/index.js";
+export {
+	getAddress,
+	getContractAddress,
+	getZeroAddress,
+	isNetworkPrefix,
+	networkIdToPrefix,
+	networkPrefixes,
+	prefixToNetworkId,
+} from "./address/index.js";
 
 export {
 	getCreate2Address,
@@ -35,6 +43,8 @@ export { isAddressable, isAddress, resolveAddress } from "./address/checks.js";
 
 export {
 	ZeroAddress,
+	ZeroAddressDevin,
+	ZeroAddressPrivate,
 	OrePerXCB,
 	MaxUint256,
 	MinInt256,
@@ -130,6 +140,7 @@ export {
 
 export {
 	decodeBase58,
+	decodeBase58Bytes,
 	encodeBase58,
 	decodeBase64,
 	encodeBase64,
@@ -345,6 +356,7 @@ export type {
 export type {
 	CrowdsaleAccount,
 	KeystoreAccount,
+	MnemonicSeedVariant,
 	EncryptOptions,
 } from "./wallet/index.js";
 

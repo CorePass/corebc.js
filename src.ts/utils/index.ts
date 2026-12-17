@@ -6,7 +6,7 @@
  *  @_section api/utils:Utilities  [about-utils]
  */
 
-export { decodeBase58, encodeBase58 } from "./base58.js";
+export { decodeBase58, decodeBase58Bytes, encodeBase58 } from "./base58.js";
 
 export { decodeBase64, encodeBase64 } from "./base64.js";
 
@@ -125,7 +125,7 @@ export type { FixedFormat } from "./fixednumber.js";
 
 export type { BigNumberish, Numeric } from "./maths.js";
 
-export type { RlpStructuredData } from "./rlp.js";
+export type { RlpStructuredData, RlpStructuredDataish } from "./rlp.js";
 
 export type {
 	Utf8ErrorFunc,

@@ -8,6 +8,7 @@ import {
 	dataSlice,
 	defineProperties,
 	getNumber,
+	hexlify,
 	assertPrivate,
 	assertArgument,
 } from "../utils/index.js";
@@ -22,12 +23,13 @@ import {
 
 import type { ProgressCallback } from "../crypto/index.js";
 import type { Provider } from "../providers/index.js";
-import type { Numeric } from "../utils/index.js";
+import type { BytesLike, Numeric } from "../utils/index.js";
 import type { Wordlist } from "../wordlists/index.js";
 
 import type { KeystoreAccount } from "./json-keystore.js";
 import { Ed448Goldilock } from "../crypto/crypto.js";
 import { mnemonicToSeed } from "./mnemonicToSeed.js";
+import type { MnemonicSeedVariant } from "./mnemonicToSeed.js";
 // import { arrayify,
 //     //  hexDataSlice
 //      } from "../utils/data.js";
@@ -39,9 +41,56 @@ import { mnemonicToSeed } from "./mnemonicToSeed.js";
 // }
 
 /**
- *  The default derivation path for Core HD Nodes. (i.e. ``"m/44'/60'/0'/0/0"``)
+ *  The default derivation path for Core HD Nodes.
+ *  (i.e. ``"m/44'/654'/0'/0/0"``)
  */
-export const defaultPath: string = "m";
+export const defaultPath: string = "m/44'/654'/0'/0/0";
+
+/**
+ *  The BIP-44 prefix baked into the Ed448 derivation primitive, using Core's
+ *  coin type (654), as in go-core (core-coin/ed448) and the CorePass app.
+ *  Only the trailing index is variable.
+ */
+const CorePathPrefix = "m/44'/654'/0'/0";
+
+/**
+ *  Returns %%seed%% as bare lower-case hex, the form the Ed448 key
+ *  derivation expects.
+ *
+ *  The derivation decodes the seed with `Buffer.from(seed, "hex")`, and
+ *  Node's hex decoder stops at the first character that is not a hex digit
+ *  rather than reporting an error. A "0x" prefix - the convention used for
+ *  every other hex value in this library - therefore decodes to an empty
+ *  buffer, and every such seed derives the same key. Validating here keeps
+ *  unrelated seeds from colliding on one wallet.
+ */
+function seedToHex(seed: BytesLike): string {
+	const value = typeof seed === "string" ? seed.replace(/^0x/i, "") : seed;
+	assertArgument(
+		typeof value === "string" || value instanceof Uint8Array,
+		"seed must be hex or bytes",
+		"seed",
+		"[ REDACTED ]",
+	);
+	if (typeof value === "string") {
+		assertArgument(
+			!/[^0-9a-f]/i.test(value) && value.length % 2 === 0,
+			"seed must be a hex string",
+			"seed",
+			"[ REDACTED ]",
+		);
+	}
+	const size = typeof value === "string" ? value.length / 2 : value.length;
+	assertArgument(
+		size >= 16 && size <= 64,
+		"seed must be between 16 and 64 bytes",
+		"seed",
+		"[ REDACTED ]",
+	);
+	return typeof value === "string"
+		? value.toLowerCase()
+		: hexlify(value).substring(2);
+}
 
 // "Bitcoin seed"
 // const MasterSecret = new Uint8Array([66, 105, 116, 99, 111, 105, 110, 32, 115, 101, 101, 100]);
@@ -77,49 +126,47 @@ const _guard = {};
 //     return sha512Hash(t, salt);
 // }
 
-type HDNodeLike<T> = { depth: number; deriveChild: (i: number) => T };
-function derivePath<T extends HDNodeLike<T>>(node: T, path: string): T {
-	const components = path.split("/");
-
+/**
+ *  Returns the child index %%path%% derives.
+ *
+ *  Derivation is anchored to [[CorePathPrefix]], so a path selects only the
+ *  final index. Every release up to 1.1.2-rc.2 accepted any path of the form
+ *  ``m(/<n>['])*`` and derived each component from the seed directly, so the
+ *  key always came from the last component alone (``"m"`` meaning index 0):
+ *  ``"m"``, ``"m/0"`` and ``"m/44'/60'/0'/0/0"`` all opened the account that
+ *  go-core and CorePass call ``m/44'/654'/0'/0/0``. Paths those releases
+ *  stored are still accepted here and resolve to the same key; anything they
+ *  refused is still refused.
+ */
+function indexFromPath(path: string): number {
 	assertArgument(
-		components.length > 0 && (components[0] === "m" || node.depth > 0),
-		"invalid path",
+		typeof path === "string",
+		"invalid derivation path",
 		"path",
 		path,
 	);
+	const components = path.split("/");
+	const unsupported = `unsupported derivation path; Core derives ${CorePathPrefix}/<index>`;
+	assertArgument(components[0] === "m", unsupported, "path", path);
 
-	if (components[0] === "m") {
-		components.shift();
+	let index = 0;
+	for (const component of components.slice(1)) {
+		const match = component.match(/^([0-9]+)(')?$/);
+		assertArgument(match, unsupported, "path", path);
+		const value = parseInt(match[1]);
+		assertArgument(value < HardenedBit, "invalid account index", "path", path);
+		index = match[2] ? HardenedBit + value : value;
 	}
+	return index;
+}
 
-	let result: T = node;
-	for (let i = 0; i < components.length; i++) {
-		const component = components[i];
-
-		if (component.match(/^[0-9]+'$/)) {
-			const index = parseInt(component.substring(0, component.length - 1));
-			assertArgument(
-				index < HardenedBit,
-				"invalid path index",
-				`path[${i}]`,
-				component,
-			);
-			result = result.deriveChild(HardenedBit + index);
-		} else if (component.match(/^[0-9]+$/)) {
-			const index = parseInt(component);
-			assertArgument(
-				index < HardenedBit,
-				"invalid path index",
-				`path[${i}]`,
-				component,
-			);
-			result = result.deriveChild(index);
-		} else {
-			assertArgument(false, "invalid path component", `path[${i}]`, component);
-		}
-	}
-
-	return result;
+/**
+ *  The canonical path of the key at child %%index%%.
+ */
+function pathForIndex(index: number): string {
+	return index >= HardenedBit
+		? `${CorePathPrefix}/${index - HardenedBit}'`
+		: `${CorePathPrefix}/${index}`;
 }
 
 /**
@@ -162,9 +209,9 @@ export class HDNodeWallet extends BaseWallet {
 	/**
 	 *  The derivation path of this wallet.
 	 *
-	 *  Since extended keys do not provider full path details, this
+	 *  Since extended keys do not provide full path details, this
 	 *  may be ``null``, if instantiated from a source that does not
-	 *  enocde it.
+	 *  encode it.
 	 */
 	readonly path!: null | string;
 
@@ -300,32 +347,42 @@ export class HDNodeWallet extends BaseWallet {
 	}
 
 	/**
-	 *  Return the child for %%index%%.
+	 *  Return the wallet for the key at ``m/44'/654'/0'/0/<_index>``.
+	 *
+	 *  This is not a tree walk: the key is a function of the seed and the
+	 *  index alone, so the result is a sibling of this node rather than a
+	 *  child of it, and calling this repeatedly does not descend.
+	 *
+	 *  An index of ``2 ** 31`` or more selects the hardened child, as in
+	 *  go-core and in earlier releases of this library.
 	 */
 	deriveChild(_index: number): HDNodeWallet {
+		const index = getNumber(_index, "index");
+		// The derivation encodes the index in 32 bits, so anything larger
+		// would alias onto another key.
+		assertArgument(
+			index >= 0 && index < 2 * HardenedBit,
+			"invalid account index",
+			"index",
+			_index,
+		);
+
 		const newPrivateKey = Ed448Goldilock.HDWalletGenerateKeyFromSeed(
 			this.#seed,
-			Number(_index),
+			index,
 		);
 		const newSigningKey = new SigningKey(newPrivateKey);
 
-		// Base path
-		let path = this.path;
-		if (path) {
-			path += "/" + (_index & ~HardenedBit);
-			if (_index & HardenedBit) {
-				path += "'";
-			}
-		}
+		const path = pathForIndex(index);
 
 		return new HDNodeWallet({
 			guard: _guard,
 			signingKey: newSigningKey,
-			parentFingerprint: this.fingerprint,
+			parentFingerprint: this.parentFingerprint,
 			path,
-			index: _index,
+			index,
 			seed: this.#seed,
-			depth: this.depth + 1,
+			depth: this.depth,
 			mnemonic: this.mnemonic,
 			provider: this.provider,
 			prefix: this.prefix,
@@ -333,37 +390,47 @@ export class HDNodeWallet extends BaseWallet {
 	}
 
 	/**
-	 *  Return the HDNode for %%path%% from this node.
+	 *  Return the HDNode for %%path%%.
+	 *
+	 *  Keys live at ``m/44'/654'/0'/0/<index>`` (see [[getIndexedAccountPath]]),
+	 *  and the returned node is labelled with that path. Paths stored by
+	 *  earlier releases, such as ``"m"``, are accepted and resolve to the key
+	 *  those releases derived for them.
 	 */
 	derivePath(path: string): HDNodeWallet {
-		return derivePath<HDNodeWallet>(this, path);
+		return this.deriveChild(indexFromPath(path));
 	}
 
+	/**
+	 *  The account-0 node for %%_seed%%.
+	 *
+	 *  There is no node above this one: the primitive derives straight from the
+	 *  seed to ``m/44'/654'/0'/0/<index>``, so the intermediate nodes of the
+	 *  BIP-44 path are never materialised and the parent fingerprint is unknown.
+	 */
 	static #fromSeed({
 		_seed,
 		mnemonic,
 		prefix,
-		path,
 	}: {
-		_seed: string;
+		_seed: BytesLike;
 		mnemonic: null | Mnemonic;
 		prefix: string;
-		path?: string;
 	}): HDNodeWallet {
+		const seed = seedToHex(_seed);
 		const extendetPrivateKey = Ed448Goldilock.HDWalletGenerateKeyFromSeed(
-			_seed,
+			seed,
 			0,
 		);
 		const signingKey = new SigningKey(extendetPrivateKey);
-		// console.log({ privateKey, thisKey: signingKey.privateKey,len:tmp.privateKey.length })
 		return new HDNodeWallet({
-			seed: _seed,
+			seed,
 			guard: _guard,
 			signingKey,
 			parentFingerprint: "0x00000000",
-			path: path || defaultPath,
+			path: `${CorePathPrefix}/0`,
 			index: 0,
-			depth: 0,
+			depth: 5,
 			mnemonic,
 			provider: null,
 			prefix,
@@ -397,29 +464,46 @@ export class HDNodeWallet extends BaseWallet {
 	}
 
 	/**
-	 *  Create am HD Node from %%mnemonic%%.
+	 *  Create an HD Node from %%mnemonic%%.
 	 */
 	static fromMnemonic(
 		mnemonic: Mnemonic,
 		prefix: string,
 		path?: string,
+		seedVariant?: MnemonicSeedVariant,
 	): HDNodeWallet {
 		if (!path) {
 			path = defaultPath;
 		}
 		return HDNodeWallet.#fromSeed({
-			_seed: mnemonic.computeSeed(),
+			_seed: mnemonic.computeSeed(seedVariant),
 			mnemonic,
 			prefix,
 		}).derivePath(path);
 	}
-	static mnemonicToSeed(mnemonic: string, password?: string): string {
-		const seed = mnemonicToSeed(mnemonic, password);
-		return seed;
+
+	/**
+	 *  Returns the seed for %%mnemonic%% and %%password%%, as unprefixed
+	 *  lower-case hex. The phrase is used exactly as given; see
+	 *  [[MnemonicSeedVariant]] for %%seedVariant%%.
+	 */
+	static mnemonicToSeed(
+		mnemonic: string,
+		password?: string,
+		seedVariant?: MnemonicSeedVariant,
+	): string {
+		return mnemonicToSeed(mnemonic, password, seedVariant);
 	}
 
 	/**
 	 *  Creates an HD Node from a mnemonic %%phrase%%.
+	 *
+	 *  %%seedVariant%% selects which implementation made the wallet: the
+	 *  default, ``"corebc"``, opens wallets made with corebc 0.4.1 and later,
+	 *  ``"go-core"`` those made by go-core or the CorePass app with a
+	 *  non-ASCII password (with an ASCII password the two agree), and
+	 *  ``"corebc-0.3"`` those made with corebc 0.3.0 to 0.4.0. See
+	 *  [[MnemonicSeedVariant]].
 	 */
 	static fromPhrase({
 		phrase,
@@ -427,12 +511,14 @@ export class HDNodeWallet extends BaseWallet {
 		password,
 		path,
 		wordlist,
+		seedVariant,
 	}: {
 		phrase: string;
 		prefix: string;
 		password?: string;
 		path?: string;
 		wordlist?: Wordlist;
+		seedVariant?: MnemonicSeedVariant;
 	}): HDNodeWallet {
 		if (!password) {
 			password = "";
@@ -444,7 +530,7 @@ export class HDNodeWallet extends BaseWallet {
 			wordlist = LangEn.wordlist();
 		}
 		const mnemonic = Mnemonic.fromPhrase({ phrase, password, wordlist });
-		const _seed = mnemonic.computeSeed();
+		const _seed = mnemonic.computeSeed(seedVariant);
 		return HDNodeWallet.#fromSeed({
 			_seed,
 			mnemonic,
@@ -460,16 +546,15 @@ export class HDNodeWallet extends BaseWallet {
 		prefix,
 		path,
 	}: {
-		seed: string;
+		seed: BytesLike;
 		prefix: string;
 		path?: string;
 	}): HDNodeWallet {
 		return HDNodeWallet.#fromSeed({
 			_seed: seed,
 			mnemonic: null,
-			path: path || defaultPath,
 			prefix,
-		});
+		}).derivePath(path || defaultPath);
 	}
 }
 
@@ -491,12 +576,12 @@ export class HDNodeWalletManager {
 */
 
 /**
- *  Returns the [[link-bip-32]] path for the acount at %%index%%.
+ *  Returns the [[link-bip-32]] path for the account at %%index%%.
  *
- *  This is the pattern used by wallets like Ledger.
- *
- *  There is also an [alternate pattern](getIndexedAccountPath) used by
- *  some software.
+ *  **Note:** Core derivation fixes the account component at ``0'`` and
+ *  only the final index selects a key, so every path this returns derives
+ *  the key at ``m/44'/654'/0'/0/0``, as in every earlier release. Use
+ *  [[getIndexedAccountPath]] to address separate keys.
  */
 export function getAccountPath(_index: Numeric): string {
 	const index = getNumber(_index, "index");
@@ -506,7 +591,7 @@ export function getAccountPath(_index: Numeric): string {
 		"index",
 		index,
 	);
-	return `m/44'/60'/${index}'/0/0`;
+	return `m/44'/654'/${index}'/0/0`;
 }
 
 /**
@@ -526,5 +611,5 @@ export function getIndexedAccountPath(_index: Numeric): string {
 		"index",
 		index,
 	);
-	return `m/44'/60'/0'/0/${index}`;
+	return `m/44'/654'/0'/0/${index}`;
 }

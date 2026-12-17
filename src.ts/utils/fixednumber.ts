@@ -1,14 +1,19 @@
 /**
- *  About fixed-point math...
+ *  The **FixedNumber** class permits using values with decimal places,
+ *  using fixed-pont math.
+ *
+ *  Fixed-point math is still based on integers under-the-hood, but uses an
+ *  internal offset to store fractional components below, and each operation
+ *  corrects for this after each operation.
  *
  *  @_section: api/utils/fixed-point-math:Fixed-Point Maths  [about-fixed-point-math]
  */
 import { getBytes } from "./data.js";
 import { assert, assertArgument, assertPrivate } from "./errors.js";
-import { getBigInt, fromTwos, mask, toBigInt } from "./maths.js";
+import { getBigInt, getNumber, fromTwos, mask, toBigInt } from "./maths.js";
 import { defineProperties } from "./properties.js";
 
-import type { BigNumberish, BytesLike } from "./index.js";
+import type { BigNumberish, BytesLike, Numeric } from "./index.js";
 
 const BN_N1 = BigInt(-1);
 const BN_0 = BigInt(0);
@@ -253,7 +258,7 @@ function toString(val: bigint, decimals: number) {
  *  If operations are performed that cause a value to become too small
  *  (close to zero), the value loses precison and is said to //underflow//.
  *
- *  For example, an value with 1 decimal place may store a number as small
+ *  For example, a value with 1 decimal place may store a number as small
  *  as ``0.1``, but the value of ``0.1 / 2`` is ``0.05``, which cannot fit
  *  into 1 decimal place, so underflow occurs which means precision is lost
  *  and the value becomes ``0``.
@@ -515,7 +520,7 @@ export class FixedNumber {
 	 *  Returns a comparison result between %%this%% and %%other%%.
 	 *
 	 *  This is suitable for use in sorting, where ``-1`` implies %%this%%
-	 *  is smaller, ``1`` implies %%other%% is larger and ``0`` implies
+	 *  is smaller, ``1`` implies %%this%% is larger and ``0`` implies
 	 *  both are equal.
 	 */
 	cmp(other: FixedNumber): number {
@@ -535,7 +540,7 @@ export class FixedNumber {
 			return -1;
 		}
 		if (a > b) {
-			return -1;
+			return 1;
 		}
 		return 0;
 	}
@@ -586,7 +591,9 @@ export class FixedNumber {
 		if (this.#val < BN_0) {
 			val -= this.#tens - BN_1;
 		}
-		val = (this.#val / this.#tens) * this.#tens;
+		// Division truncates toward zero, so the bias above is what carries a
+		// negative value down rather than in. It has to be applied to `val`.
+		val = (val / this.#tens) * this.#tens;
 		return this.#checkValue(val, "floor");
 	}
 
@@ -601,7 +608,7 @@ export class FixedNumber {
 		if (this.#val > BN_0) {
 			val += this.#tens - BN_1;
 		}
-		val = (this.#val / this.#tens) * this.#tens;
+		val = (val / this.#tens) * this.#tens;
 		return this.#checkValue(val, "ceiling");
 	}
 
@@ -622,9 +629,18 @@ export class FixedNumber {
 		const delta = this.decimals - decimals;
 		const bump = BN_5 * getTens(delta - 1);
 
-		let value = this.value + bump;
+		const biased = this.value + bump;
 		const tens = getTens(delta);
-		value = (value / tens) * tens;
+
+		// Rounding half-up means taking the floor after the half-ulp bump, but
+		// BigInt division truncates toward zero. For a negative value that
+		// truncation moves the result the wrong way, which even shifted values
+		// that were already exact at this precision.
+		let quotient = biased / tens;
+		if (biased < BN_0 && quotient * tens !== biased) {
+			quotient -= BN_1;
+		}
+		const value = quotient * tens;
 
 		checkValue(value, this.#format, "round");
 
@@ -683,12 +699,10 @@ export class FixedNumber {
 	 */
 	static fromValue(
 		_value: BigNumberish,
-		decimals?: number,
+		_decimals?: Numeric,
 		_format?: FixedFormat,
 	): FixedNumber {
-		if (decimals == null) {
-			decimals = 0;
-		}
+		const decimals = _decimals == null ? 0 : getNumber(_decimals);
 		const format = getFormat(_format);
 
 		let value = getBigInt(_value, "value");

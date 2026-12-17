@@ -34,8 +34,11 @@ export function allowNull(format: FormatFunc, nullValue?: any): FormatFunc {
 	};
 }
 
-export function arrayOf(format: FormatFunc): FormatFunc {
+export function arrayOf(format: FormatFunc, allowNull?: boolean): FormatFunc {
 	return (array: any) => {
+		if (allowNull && array == null) {
+			return null;
+		}
 		if (!Array.isArray(array)) {
 			throw new Error("not an array");
 		}
@@ -140,6 +143,8 @@ export function formatLog(value: any): LogParams {
 const _formatBlock = object({
 	hash: allowNull(formatHash),
 	parentHash: formatHash,
+	parentBeaconBlockRoot: allowNull(formatHash, null),
+
 	number: getNumber,
 
 	timestamp: getNumber,
@@ -149,8 +154,14 @@ const _formatBlock = object({
 	energyLimit: getBigInt,
 	energyUsed: getBigInt,
 
+	// A pending block has no validator yet, so this stays nullable. Core nodes
+	// report the address without a "0x" prefix, which getAddress accepts.
 	miner: allowNull(getAddress),
 	extraData: formatData,
+
+	stateRoot: allowNull(formatHash, null),
+	receiptsRoot: allowNull(formatHash, null),
+	transactionsRoot: allowNull(formatHash, null),
 
 	baseFeePerEnergy: allowNull(getBigInt),
 });
@@ -232,6 +243,8 @@ export function formatTransactionResponse(
 		{
 			hash: formatHash,
 
+			index: allowNull(getNumber),
+
 			type: (value: any) => {
 				if (value === "0x" || value == null) {
 					return 0;
@@ -242,13 +255,11 @@ export function formatTransactionResponse(
 
 			blockHash: allowNull(formatHash, null),
 			blockNumber: allowNull(getNumber, null),
-			transactionIndex: allowNull(getNumber, null),
-
-			//confirmations: allowNull(getNumber, null),
 
 			from: getAddress,
 
 			maxFeePerEnergy: allowNull(getBigInt),
+			energyPrice: allowNull(getBigInt),
 
 			energyLimit: getBigInt,
 			to: allowNull(getAddress, null),
@@ -261,8 +272,10 @@ export function formatTransactionResponse(
 			networkId: allowNull(getBigInt, null),
 		},
 		{
+			index: ["transactionIndex"],
 			data: ["input"],
 			energyLimit: ["energy"],
+			networkId: ["network_id"],
 		},
 	)(value);
 

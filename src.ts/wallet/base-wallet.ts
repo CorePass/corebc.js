@@ -1,6 +1,11 @@
-import { getAddress } from "../address/index.js";
+import {
+	getAddress,
+	isSystemAddress,
+	networkIdToPrefix,
+} from "../address/index.js";
+import { resolveAddress } from "../address/checks.js";
 import { hashMessage, TypedDataEncoder } from "../hash/index.js";
-import { AbstractSigner } from "../providers/index.js";
+import { AbstractSigner, copyRequest } from "../providers/index.js";
 import { computeAddress, Transaction } from "../transaction/index.js";
 import {
 	defineProperties,
@@ -95,10 +100,13 @@ export class BaseWallet extends AbstractSigner {
 	}
 
 	async signTransaction(tx: TransactionRequest): Promise<string> {
-		// Replace any Addressable or ENS name with an address
+		tx = copyRequest(tx);
+
+		// Replace any Addressable with a plain address. Core has no ENS, so
+		// resolveAddress takes no resolver here.
 		const { to, from } = await resolveProperties({
-			to: tx.to || undefined,
-			from: tx.from || undefined,
+			to: tx.to ? resolveAddress(tx.to) : undefined,
+			from: tx.from ? resolveAddress(tx.from) : undefined,
 		});
 
 		if (to != null) {
@@ -119,6 +127,21 @@ export class BaseWallet extends AbstractSigner {
 
 		// Build the transaction
 		const btx = Transaction.from(<TransactionLike<string>>tx);
+		const prefix = networkIdToPrefix(Number(btx.networkId));
+		assertArgument(
+			this.address.substring(2, 4) === prefix,
+			"transaction network does not match wallet address",
+			"tx.networkId",
+			btx.networkId,
+		);
+		if (btx.to != null && !isSystemAddress(btx.to)) {
+			assertArgument(
+				btx.to.substring(2, 4) === prefix,
+				"recipient address does not match transaction network",
+				"tx.to",
+				btx.to,
+			);
+		}
 		const unSignedSerialized = btx.unsignedSerialized;
 		const unsignedHash = sha256(unSignedSerialized);
 		// sha256(btx.unsignedSerialized)
